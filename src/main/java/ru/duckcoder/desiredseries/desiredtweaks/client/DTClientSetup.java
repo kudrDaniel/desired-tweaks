@@ -1,0 +1,27 @@
+package ru.duckcoder.desiredseries.desiredtweaks.client;
+
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
+
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
+
+@EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
+public class DTClientSetup {
+
+    public static final RenderPipeline LINES_NO_DEPTH = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(DesiredTweaks.MOD_ID, "pipeline/lines_no_depth"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+            .build();
+
+    @SubscribeEvent
+    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(LINES_NO_DEPTH);
+    }
+}
