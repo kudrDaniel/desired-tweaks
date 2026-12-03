@@ -1,0 +1,34 @@
+{
+  "item.desiredtweaks.pulsating_echo_shard": "Pulsating Echo Shard",
+
+  "effect.desiredtweaks.echo_location": "Echo Location",
+  "effect.desiredtweaks.deafness": "Deafness",
+
+  "item.minecraft.potion.effect.echo_location": "Potion of Echo Location",
+  "item.minecraft.potion.effect.long_echo_location": "Potion of Echo Location",
+  "item.minecraft.potion.effect.strong_echo_location": "Potion of Echo Location",
+  "item.minecraft.potion.effect.deafness": "Potion of Deafness",
+  "item.minecraft.potion.effect.long_deafness": "Potion of Deafness",
+  "item.minecraft.potion.effect.strong_deafness": "Potion of Deafness",
+
+  "item.minecraft.splash_potion.effect.echo_location": "Splash Potion of Echo Location",
+  "item.minecraft.splash_potion.effect.long_echo_location": "Splash Potion of Echo Location",
+  "item.minecraft.splash_potion.effect.strong_echo_location": "Splash Potion of Echo Location",
+  "item.minecraft.splash_potion.effect.deafness": "Splash Potion of Deafness",
+  "item.minecraft.splash_potion.effect.long_deafness": "Splash Potion of Deafness",
+  "item.minecraft.splash_potion.effect.strong_deafness": "Splash Potion of Deafness",
+
+  "item.minecraft.lingering_potion.effect.echo_location": "Lingering Potion of Echo Location",
+  "item.minecraft.lingering_potion.effect.long_echo_location": "Lingering Potion of Echo Location",
+  "item.minecraft.lingering_potion.effect.strong_echo_location": "Lingering Potion of Echo Location",
+  "item.minecraft.lingering_potion.effect.deafness": "Lingering Potion of Deafness",
+  "item.minecraft.lingering_potion.effect.long_deafness": "Lingering Potion of Deafness",
+  "item.minecraft.lingering_potion.effect.strong_deafness": "Lingering Potion of Deafness",
+
+  "item.minecraft.tipped_arrow.effect.echo_location": "Arrow of Echo Location",
+  "item.minecraft.tipped_arrow.effect.long_echo_location": "Arrow of Echo Location",
+  "item.minecraft.tipped_arrow.effect.strong_echo_location": "Arrow of Echo Location",
+  "item.minecraft.tipped_arrow.effect.deafness": "Arrow of Deafness",
+  "item.minecraft.tipped_arrow.effect.long_deafness": "Arrow of Deafness",
+  "item.minecraft.tipped_arrow.effect.strong_deafness": "Arrow of Deafness"
+}
