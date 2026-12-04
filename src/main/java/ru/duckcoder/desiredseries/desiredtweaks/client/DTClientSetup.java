@@ -24,7 +24,6 @@ public class DTClientSetup {
 
     public static final RenderPipeline BLOCK_XRAY = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(DesiredTweaks.MOD_ID, "pipeline/block_xray"))
-            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .build();

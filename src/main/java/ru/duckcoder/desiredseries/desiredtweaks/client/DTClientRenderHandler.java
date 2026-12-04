@@ -50,10 +50,16 @@ public class DTClientRenderHandler {
     private static final OreHighlightConfig CONFIG = OreHighlightConfig.parse(List.of(
             "name=coal; id=minecraft:coal_ore; color=#1F1F1F",
             "name=deepslate_coal; id=minecraft:deepslate_coal_ore; color=#1F1F1F",
+            "name=copper; id=minecraft:copper_ore; color=#E0734D",
+            "name=deepslate_copper; id=minecraft:deepslate_copper_ore; color=#E0734D",
+            "name=raw_copper_block; id=minecraft:raw_copper_block; color=#E0734D",
             "name=iron; id=minecraft:iron_ore; color=#D8AF93",
             "name=deepslate_iron; id=minecraft:deepslate_iron_ore; color=#D8AF93",
+            "name=raw_iron_block; id=minecraft:raw_iron_block; color=#D8AF93",
             "name=gold; id=minecraft:gold_ore; color=#FCEE4B",
             "name=deepslate_gold; id=minecraft:deepslate_gold_ore; color=#FCEE4B",
+            "name=raw_gold_block; id=minecraft:raw_gold_block; color=#FCEE4B",
+            "name=nether_gold_ore; id=minecraft:nether_gold_ore; color=#FCEE4B",
             "name=redstone; id=minecraft:redstone_ore; color=#FF0000",
             "name=deepslate_redstone; id=minecraft:deepslate_redstone_ore; color=#FF0000",
             "name=lapis; id=minecraft:lapis_ore; color=#4667E8",
@@ -61,7 +67,9 @@ public class DTClientRenderHandler {
             "name=diamond; id=minecraft:diamond_ore; color=#4AEDD9",
             "name=deepslate_diamond; id=minecraft:deepslate_diamond_ore; color=#4AEDD9",
             "name=emerald; id=minecraft:emerald_ore; color=#4AED75",
-            "name=deepslate_emerald; id=minecraft:deepslate_emerald_ore; color=#4AED75"));
+            "name=deepslate_emerald; id=minecraft:deepslate_emerald_ore; color=#4AED75",
+            "name=nether_quartz_ore; id=minecraft:nether_quartz_ore; color=#EAE5DE",
+            "name=ancient_debris; id=minecraft:ancient_debris; color=#A65E3E"));
 
     public static final RenderType LINES_NO_DEPTH_TYPE = RenderType.create(
             "lines_no_depth",
@@ -85,8 +93,9 @@ public class DTClientRenderHandler {
     private static final Map<BlockState, List<BlockStateModelPart>> MODEL_PARTS_CACHE = new HashMap<>();
 
     // Параметры визуального комфорта
-    private static final float OUTLINE_WIDTH = 1.35F;
-    private static final double TEXTURE_REVEAL_MULT = 0.8; // Множитель радиуса, ближе которого проявляется текстура 0..1
+    private static final float OUTLINE_WIDTH = 2.0F;
+    private static final double TEXTURE_REVEAL_MULT = 0.8; // Множитель радиуса, ближе которого проявляется текстура
+                                                           // 0..1
 
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
@@ -111,9 +120,13 @@ public class DTClientRenderHandler {
         PoseStack poseStack = event.getPoseStack();
         var modelSet = mc.getModelManager().getBlockStateModelSet();
 
-        // Плавная пульсация (цикл 2.5 секунды)
-        float time = (System.currentTimeMillis() % 2500) / 2500.0f;
-        float pulse = (float) (Math.sin(time * Math.PI * 2) * 0.5 + 0.5);
+        float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float exactTicks = level.getGameTime() + partialTick;
+
+        // Период пульсации: 50 тиков (ровно 2.5 секунды при 20 TPS)
+        double phase = (exactTicks % 50.0) / 50.0;
+        // Гладкая косинусоида от 0.0 до 1.0 без резких переломов
+        float pulse = (float) (0.5 - 0.5 * Math.cos(phase * Math.PI * 2.0));
 
         for (OreCluster cluster : result.clusters()) {
             Vec3 clusterCenter = Vec3.atCenterOf(cluster.origin()).add(cluster.shape().bounds().getCenter());
@@ -123,8 +136,9 @@ public class DTClientRenderHandler {
             // Кубическое затухание делает дальние жилы легкими и не перегружает экран
             double falloff = Math.pow(1.0 - ratio, 2.5);
 
-            int outlineAlpha = (int) (210 * falloff);
-            if (outlineAlpha < 8)
+            double outlinePulse = 0.85 + 0.15 * pulse;
+            int outlineAlpha = (int) Math.round(210.0 * falloff * outlinePulse);
+            if (outlineAlpha < 6)
                 continue;
 
             int fadedColor = (outlineAlpha << 24) | (cluster.color() & 0xFFFFFF);
@@ -146,10 +160,11 @@ public class DTClientRenderHandler {
                     && distance < radius * TEXTURE_REVEAL_MULT) {
 
                 double nearFactor = 1.0 - (distance / radius * TEXTURE_REVEAL_MULT);
-                // Деликатная альфа (от 25 до 70) с плавным появлением при приближении
-                int texAlpha = (int) ((30 + 40 * pulse) * nearFactor);
-                if (texAlpha < 8)
-                    continue;
+                // Базовая прозрачность не падает в ноль, поэтому текстура не «моргает»
+                double baseAlpha = 25.0 + 60.0 * pulse;
+                int texAlpha = (int) Math.round(baseAlpha * nearFactor);
+                // if (texAlpha < 4)
+                //    continue;
 
                 int goldTint = (texAlpha << 24) | 0xFFD700;
                 Set<BlockPos> clusterBlockSet = new HashSet<>(cluster.blocks());
