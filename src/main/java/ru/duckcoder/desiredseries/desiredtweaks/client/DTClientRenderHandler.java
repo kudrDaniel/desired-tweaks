@@ -8,20 +8,20 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -36,8 +36,10 @@ import ru.duckcoder.desiredseries.desiredtweaks.perception.config.RadiusMap;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
@@ -71,16 +73,20 @@ public class DTClientRenderHandler {
     public static final RenderType BLOCK_XRAY_TYPE = RenderType.create(
             "block_xray",
             RenderSetup.builder(DTClientSetup.BLOCK_XRAY)
-                    .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS, () -> RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.NEAREST, true))
+                    .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS,
+                            () -> RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE,
+                                    AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.NEAREST, true))
                     .useLightmap()
                     .sortOnUpload()
                     .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                     .createRenderSetup());
 
     private static final RenderMode CURRENT_MODE = RenderMode.BOTH;
-
     private static final Map<BlockState, List<BlockStateModelPart>> MODEL_PARTS_CACHE = new HashMap<>();
-    private static final QuadInstance QUAD_INSTANCE = new QuadInstance();
+
+    // Параметры визуального комфорта
+    private static final float OUTLINE_WIDTH = 1.35F;
+    private static final double TEXTURE_REVEAL_MULT = 0.8; // Множитель радиуса, ближе которого проявляется текстура 0..1
 
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
@@ -91,36 +97,34 @@ public class DTClientRenderHandler {
 
         MobEffectInstance effect = player.getEffect(DPEffects.ECHO_LOCATION);
         int radius = EchoLocationLevels.radiusFor(effect.getAmplifier(), RadiusMap.DEFAULT);
-        long tick = player.level().getGameTime();
+        Level level = player.level();
+        long tick = level.getGameTime();
 
         OreHighlightService service = SERVICES.computeIfAbsent(player.getUUID(), k -> new OreHighlightService());
-        BlockAccess access = new LevelBlockAccess(player.level());
+        BlockAccess access = new LevelBlockAccess(level);
 
-        // Получаем закэшированные кластеры (тяжелая работа делается раз в 20 тиков или
-        // при движении)
         OreHighlightService.ScanResult result = service.get(tick, player.blockPosition(), radius, access, CONFIG);
         if (result.clusters().isEmpty())
             return;
 
         Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
         PoseStack poseStack = event.getPoseStack();
-
-        var level = player.level();
         var modelSet = mc.getModelManager().getBlockStateModelSet();
 
-        // Время для пульсации золотого цвета (от 0 до 1)
-        float time = (System.currentTimeMillis() % 2000) / 2000.0f;
+        // Плавная пульсация (цикл 2.5 секунды)
+        float time = (System.currentTimeMillis() % 2500) / 2500.0f;
         float pulse = (float) (Math.sin(time * Math.PI * 2) * 0.5 + 0.5);
 
         for (OreCluster cluster : result.clusters()) {
-            // Вычисляем расстояние от камеры до центра кластера
             Vec3 clusterCenter = Vec3.atCenterOf(cluster.origin()).add(cluster.shape().bounds().getCenter());
             double distance = cameraPos.distanceTo(clusterCenter);
 
             double ratio = Math.min(1.0, distance / radius);
-            double falloff = 1.0 - (ratio * ratio); // Общий коэффициент затухания от дистанции
-            int outlineAlpha = (int) (255 * falloff);
-            if (outlineAlpha < 10)
+            // Кубическое затухание делает дальние жилы легкими и не перегружает экран
+            double falloff = Math.pow(1.0 - ratio, 2.5);
+
+            int outlineAlpha = (int) (210 * falloff);
+            if (outlineAlpha < 8)
                 continue;
 
             int fadedColor = (outlineAlpha << 24) | (cluster.color() & 0xFFFFFF);
@@ -133,28 +137,26 @@ public class DTClientRenderHandler {
                         cluster.origin().getY() - cameraPos.y,
                         cluster.origin().getZ() - cameraPos.z);
                 event.getSubmitNodeCollector().submitShapeOutline(
-                        poseStack, cluster.shape(), LINES_NO_DEPTH_TYPE, fadedColor, 2.0F, true);
+                        poseStack, cluster.shape(), LINES_NO_DEPTH_TYPE, fadedColor, OUTLINE_WIDTH, true);
                 poseStack.popPose();
             }
 
-            // --- РЕНДЕР ТЕКСТУР (Terraria Style) ---
-            if (CURRENT_MODE == RenderMode.TEXTURE || CURRENT_MODE == RenderMode.BOTH) {
-                int texAlpha = (int) ((100 + 100 * pulse) * falloff);
-                if (texAlpha < 10)
+            // --- 2. РЕНДЕР ТЕКСТУР (только вблизи для сохранения чувства глубины) ---
+            if ((CURRENT_MODE == RenderMode.TEXTURE || CURRENT_MODE == RenderMode.BOTH)
+                    && distance < radius * TEXTURE_REVEAL_MULT) {
+
+                double nearFactor = 1.0 - (distance / radius * TEXTURE_REVEAL_MULT);
+                // Деликатная альфа (от 25 до 70) с плавным появлением при приближении
+                int texAlpha = (int) ((30 + 40 * pulse) * nearFactor);
+                if (texAlpha < 8)
                     continue;
 
-                // Собираем ARGB цвет с пульсирующей прозрачностью и затуханием от дистанции
                 int goldTint = (texAlpha << 24) | 0xFFD700;
-
-                // Настраиваем QuadInstance один раз для всего кластера
-                QUAD_INSTANCE.setColor(goldTint);
-                QUAD_INSTANCE.setLightCoords(15728880); // Максимальная яркость (0xF000F0)
+                Set<BlockPos> clusterBlockSet = new HashSet<>(cluster.blocks());
 
                 for (BlockPos pos : cluster.blocks()) {
                     BlockState state = level.getBlockState(pos);
 
-                    // Получаем неизменяемый список частей для этого типа руды из кэша (создается 1
-                    // раз за игру!)
                     List<BlockStateModelPart> parts = MODEL_PARTS_CACHE.computeIfAbsent(state, s -> {
                         List<BlockStateModelPart> list = new ArrayList<>();
                         BlockStateModel model = modelSet.get(s);
@@ -164,11 +166,11 @@ public class DTClientRenderHandler {
 
                     if (!parts.isEmpty()) {
                         poseStack.pushPose();
-                        poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y,
+                        poseStack.translate(
+                                pos.getX() - cameraPos.x,
+                                pos.getY() - cameraPos.y,
                                 pos.getZ() - cameraPos.z);
 
-                        // Создаем QuadInstance локально для кластера (чтобы альфа каждого кластера не
-                        // перезаписывалась!)
                         QuadInstance quadInstance = new QuadInstance();
                         quadInstance.setColor(goldTint);
                         quadInstance.setLightCoords(15728880);
@@ -177,6 +179,10 @@ public class DTClientRenderHandler {
                                 (pose, consumer) -> {
                                     for (BlockStateModelPart part : parts) {
                                         for (Direction dir : Direction.values()) {
+                                            // Пропускаем внутренние грани между блоками одного кластера
+                                            if (clusterBlockSet.contains(pos.relative(dir))) {
+                                                continue;
+                                            }
                                             for (BakedQuad quad : part.getQuads(dir)) {
                                                 consumer.putBakedQuad(pose, quad, quadInstance);
                                             }
@@ -186,7 +192,6 @@ public class DTClientRenderHandler {
                                         }
                                     }
                                 });
-
                         poseStack.popPose();
                     }
                 }
