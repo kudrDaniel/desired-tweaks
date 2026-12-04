@@ -10,12 +10,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
+import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
-public class DTSoundTickHandler {
+public class DTAudioHandler {
 
     private static boolean wasDeaf = false;
     private static int lastDeafDuration = 0;
@@ -76,6 +77,11 @@ public class DTSoundTickHandler {
 
     @SubscribeEvent
     public static void onPlaySoundSource(PlaySoundSourceEvent event) {
+        DeafnessFilterService.onPlaySound(event.getChannel());
+    }
+
+    @SubscribeEvent
+    public static void onPlayStreamingSource(PlayStreamingSourceEvent event) {
         DeafnessFilterService.onPlaySound(event.getChannel());
     }
 
