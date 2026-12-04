@@ -29,9 +29,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
-import ru.duckcoder.desiredseries.desiredtweaks.core.DPEffects;
-import ru.duckcoder.desiredseries.desiredtweaks.core.DPServerConfig;
-import ru.duckcoder.desiredseries.desiredtweaks.core.RenderMode;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTServerConfig;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.*;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.config.RadiusMap;
 
@@ -44,7 +43,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
-public class DTClientRenderHandler {
+public class DTOreRenderHandler {
 
     private static final Map<UUID, OreHighlightService> SERVICES = new HashMap<>();
 
@@ -72,12 +71,12 @@ public class DTClientRenderHandler {
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || !player.hasEffect(DPEffects.ECHO_LOCATION) || player.hasEffect(DPEffects.DEAFNESS))
+        if (player == null || !player.hasEffect(DTEffects.ECHO_LOCATION) || player.hasEffect(DTEffects.DEAFNESS))
             return;
 
-        MobEffectInstance effect = player.getEffect(DPEffects.ECHO_LOCATION);
+        MobEffectInstance effect = player.getEffect(DTEffects.ECHO_LOCATION);
         int radius = EchoLocationLevels.radiusFor(effect.getAmplifier(),
-                new RadiusMap(DPServerConfig.RADIUS_LEVEL_1.get(), DPServerConfig.RADIUS_LEVEL_2.get()));
+                new RadiusMap(DTServerConfig.RADIUS_LEVEL_1.get(), DTServerConfig.RADIUS_LEVEL_2.get()));
         Level level = player.level();
         long tick = level.getGameTime();
 
@@ -115,9 +114,9 @@ public class DTClientRenderHandler {
 
             int fadedColor = (outlineAlpha << 24) | (cluster.color() & 0xFFFFFF);
 
-            RenderMode currentMode = DPClientConfig.RENDER_MODE.get();
-            float outlineWidth = DPClientConfig.OUTLINE_WIDTH.get().floatValue();
-            double textureRevealMult = DPClientConfig.TEXTURE_REVEAL_MULT.get();
+            RenderMode currentMode = DTClientConfig.RENDER_MODE.get();
+            float outlineWidth = DTClientConfig.OUTLINE_WIDTH.get().floatValue();
+            double textureRevealMult = DTClientConfig.TEXTURE_REVEAL_MULT.get();
 
             // --- 1. РЕНДЕР OUTLINE ---
             if (currentMode == RenderMode.OUTLINE || currentMode == RenderMode.BOTH) {

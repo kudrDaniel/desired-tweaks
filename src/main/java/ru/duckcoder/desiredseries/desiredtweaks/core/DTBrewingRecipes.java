@@ -18,21 +18,21 @@ import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
  *   <li>{@code strong_echo_location + fermented_spider_eye → strong_deafness}.</li>
  * </ul>
  */
-public final class DPBrewingRecipes {
+public final class DTBrewingRecipes {
 
-    private DPBrewingRecipes() {}
+    private DTBrewingRecipes() {}
 
     @SubscribeEvent
     public static void onRegisterBrewingRecipes(RegisterBrewingRecipesEvent event) {
         var builder = event.getBuilder();
 
-        builder.addStartMix(DPItems.PULSATING_ECHO_SHARD.get(), DPPotions.ECHO_LOCATION);
+        builder.addStartMix(DTItems.PULSATING_ECHO_SHARD.get(), DTPotions.ECHO_LOCATION);
 
-        builder.addMix(DPPotions.ECHO_LOCATION,        Items.REDSTONE,           DPPotions.LONG_ECHO_LOCATION);
-        builder.addMix(DPPotions.ECHO_LOCATION,        Items.GLOWSTONE_DUST,     DPPotions.STRONG_ECHO_LOCATION);
+        builder.addMix(DTPotions.ECHO_LOCATION,        Items.REDSTONE,           DTPotions.LONG_ECHO_LOCATION);
+        builder.addMix(DTPotions.ECHO_LOCATION,        Items.GLOWSTONE_DUST,     DTPotions.STRONG_ECHO_LOCATION);
 
-        builder.addMix(DPPotions.ECHO_LOCATION,        Items.FERMENTED_SPIDER_EYE, DPPotions.DEAFNESS);
-        builder.addMix(DPPotions.LONG_ECHO_LOCATION,   Items.FERMENTED_SPIDER_EYE, DPPotions.LONG_DEAFNESS);
-        builder.addMix(DPPotions.STRONG_ECHO_LOCATION, Items.FERMENTED_SPIDER_EYE, DPPotions.STRONG_DEAFNESS);
+        builder.addMix(DTPotions.ECHO_LOCATION,        Items.FERMENTED_SPIDER_EYE, DTPotions.DEAFNESS);
+        builder.addMix(DTPotions.LONG_ECHO_LOCATION,   Items.FERMENTED_SPIDER_EYE, DTPotions.LONG_DEAFNESS);
+        builder.addMix(DTPotions.STRONG_ECHO_LOCATION, Items.FERMENTED_SPIDER_EYE, DTPotions.STRONG_DEAFNESS);
     }
 }

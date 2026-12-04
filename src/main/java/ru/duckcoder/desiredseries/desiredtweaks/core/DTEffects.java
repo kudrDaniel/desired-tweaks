@@ -6,14 +6,14 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
-import ru.duckcoder.desiredseries.desiredtweaks.audio.DeafnessEffect;
-import ru.duckcoder.desiredseries.desiredtweaks.perception.EchoLocationEffect;
+import ru.duckcoder.desiredseries.desiredtweaks.core.effect.DeafnessEffect;
+import ru.duckcoder.desiredseries.desiredtweaks.core.effect.EchoLocationEffect;
 
 /**
  * Регистрация эффектов. Сам по себе {@link MobEffect} не тикает —
  * поэтому {@code applyEffectTick} не переопределяем.
  */
-public final class DPEffects {
+public final class DTEffects {
 
     public static final DeferredRegister<MobEffect> EFFECTS =
             DeferredRegister.create(Registries.MOB_EFFECT, DesiredTweaks.MOD_ID);
@@ -24,7 +24,7 @@ public final class DPEffects {
     public static final DeferredHolder<MobEffect, DeafnessEffect> DEAFNESS =
             EFFECTS.register("deafness", DeafnessEffect::new);
 
-    private DPEffects() {}
+    private DTEffects() {}
 
     public static void register(IEventBus modBus) {
         EFFECTS.register(modBus);

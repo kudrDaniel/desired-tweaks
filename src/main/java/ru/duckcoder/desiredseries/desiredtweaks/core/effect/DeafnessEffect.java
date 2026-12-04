@@ -1,4 +1,4 @@
-package ru.duckcoder.desiredseries.desiredtweaks.audio;
+package ru.duckcoder.desiredseries.desiredtweaks.core.effect;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;

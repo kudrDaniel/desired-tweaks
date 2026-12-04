@@ -1,7 +1,9 @@
-package ru.duckcoder.desiredseries.desiredtweaks.perception;
+package ru.duckcoder.desiredseries.desiredtweaks.core.effect;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import ru.duckcoder.desiredseries.desiredtweaks.perception.EchoLocationLevels;
+import ru.duckcoder.desiredseries.desiredtweaks.perception.OreHighlightService;
 
 /**
  * Маркерный эффект эхолокации.

@@ -3,7 +3,7 @@ package ru.duckcoder.desiredseries.desiredtweaks.core;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.List;
 
-public class DPServerConfig {
+public class DTServerConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     // --- ЭХОЛОКАЦИЯ ---

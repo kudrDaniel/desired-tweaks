@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID)
-public class DPWardenDeafnessHandler {
+public class DTWardenDeafnessHandler {
 
     // Дистанция, на которой оглушенный Варден всё еще может почувствовать игрока вплотную
     private static final double CLOSE_CONTACT_RANGE_SQR = 3.5 * 3.5;
@@ -29,7 +29,7 @@ public class DPWardenDeafnessHandler {
     public static void onEffectAdded(MobEffectEvent.Added event) {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof Warden warden)) return;
-        if (!event.getEffectInstance().is(DPEffects.DEAFNESS)) return;
+        if (!event.getEffectInstance().is(DTEffects.DEAFNESS)) return;
 
         // Сбрасываем текущую цель и память о звуках / зарядке Sonic Boom
         disorientWarden(warden);
@@ -56,7 +56,7 @@ public class DPWardenDeafnessHandler {
     public static void onWardenTick(EntityTickEvent.Post event) {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof Warden warden)) return;
-        if (!warden.hasEffect(DPEffects.DEAFNESS)) return;
+        if (!warden.hasEffect(DTEffects.DEAFNESS)) return;
 
         Brain<Warden> brain = warden.getBrain();
         // Стираем только задержку активного выстрела (срываем зарядку),
@@ -96,7 +96,7 @@ public class DPWardenDeafnessHandler {
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof Warden warden)) return;
-        if (!warden.hasEffect(DPEffects.DEAFNESS)) return;
+        if (!warden.hasEffect(DTEffects.DEAFNESS)) return;
 
         var newTarget = event.getNewAboutToBeSetTarget();
         if (newTarget != null && newTarget.distanceToSqr(warden) > CLOSE_CONTACT_RANGE_SQR) {

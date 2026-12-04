@@ -1,6 +1,6 @@
-package ru.duckcoder.desiredseries.desiredtweaks.client;
+package ru.duckcoder.desiredseries.desiredtweaks.client.gui;
 
-import ru.duckcoder.desiredseries.desiredtweaks.core.DPServerConfig;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTServerConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class OreRulesEditorScreen extends OptionsSubScreen {
+public class DTOreRulesEditorScreen extends OptionsSubScreen {
     private final List<String> workingList;
     private String currentParentName; // Уже не final
     private final Runnable onSave;
@@ -28,16 +28,16 @@ public class OreRulesEditorScreen extends OptionsSubScreen {
     private EditBox nameBox, idBox, tagBox, colorBox;
     private StringWidget colorLabel, nameErrorLabel;
 
-    public OreRulesEditorScreen(Screen parent, ModConfigSpec.ConfigValue<List<? extends String>> listConfig) {
+    public DTOreRulesEditorScreen(Screen parent, ModConfigSpec.ConfigValue<List<? extends String>> listConfig) {
         this(parent, new ArrayList<>(listConfig.get()), null, (list) -> {
             @SuppressWarnings("unchecked")
             ModConfigSpec.ConfigValue<List<String>> casted = (ModConfigSpec.ConfigValue<List<String>>) (Object) listConfig;
             casted.set(list);
-            DPServerConfig.SPEC.save();
+            DTServerConfig.SPEC.save();
         });
     }
 
-    private OreRulesEditorScreen(Screen rootParent, List<String> workingList, String currentParentName, Consumer<List<String>> saveCallback) {
+    private DTOreRulesEditorScreen(Screen rootParent, List<String> workingList, String currentParentName, Consumer<List<String>> saveCallback) {
         super(rootParent, Minecraft.getInstance().options, Component.empty()); // Передаем пустой заголовок, он переопределится в getTitle()
         this.rootParent = rootParent;
         this.workingList = workingList;
@@ -134,7 +134,7 @@ public class OreRulesEditorScreen extends OptionsSubScreen {
                 
                 // ИСПРАВЛЕНИЕ 1: Используем addSmall напрямую с виджетами
                 Button navBtn = Button.builder(Component.literal(ruleName), b -> {
-                    minecraft.gui.setScreen(new OreRulesEditorScreen(rootParent, workingList, ruleName, (l) -> this.onSave.run()));
+                    minecraft.gui.setScreen(new DTOreRulesEditorScreen(rootParent, workingList, ruleName, (l) -> this.onSave.run()));
                 }).width(150).build(); // Ровно 150 пикселей
 
                 Button delBtn = Button.builder(Component.literal("X"), b -> {
@@ -220,7 +220,7 @@ public class OreRulesEditorScreen extends OptionsSubScreen {
                 String currentRule = findRule(currentParentName);
                 String parentOfCurrent = currentRule != null ? extract(currentRule, "parent") : "";
                 String targetParent = parentOfCurrent.isEmpty() ? null : parentOfCurrent;
-                minecraft.gui.setScreen(new OreRulesEditorScreen(rootParent, workingList, targetParent, (l) -> this.onSave.run()));
+                minecraft.gui.setScreen(new DTOreRulesEditorScreen(rootParent, workingList, targetParent, (l) -> this.onSave.run()));
             }).width(60).build());
         }
     }

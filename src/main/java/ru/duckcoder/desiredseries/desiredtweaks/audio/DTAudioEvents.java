@@ -9,7 +9,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
-import ru.duckcoder.desiredseries.desiredtweaks.core.DPEffects;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
 public class DTAudioEvents {
@@ -19,7 +19,7 @@ public class DTAudioEvents {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         
-        MobEffectInstance effect = player.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance effect = player.getEffect(DTEffects.DEAFNESS);
         if (effect != null) {
             float gainHF = effect.getAmplifier() > 0 ? 0.05f : 0.2f;
             DeafnessFilterService.applyFilter(event.getChannel(), gainHF);
@@ -31,7 +31,7 @@ public class DTAudioEvents {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
 
-        MobEffectInstance effect = player.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance effect = player.getEffect(DTEffects.DEAFNESS);
         if (effect != null) {
             float gainHF = effect.getAmplifier() > 0 ? 0.05f : 0.2f;
             DeafnessFilterService.applyFilter(event.getChannel(), gainHF);

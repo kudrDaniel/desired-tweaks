@@ -1,9 +1,8 @@
 package ru.duckcoder.desiredseries.desiredtweaks.client;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
-import ru.duckcoder.desiredseries.desiredtweaks.core.RenderMode;
 
-public class DPClientConfig {
+public class DTClientConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.EnumValue<RenderMode> RENDER_MODE = BUILDER

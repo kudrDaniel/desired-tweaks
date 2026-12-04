@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID)
-public class DPCombatEvents {
+public class DTCombatHandler {
 
     @SubscribeEvent
     public static void onLivingDamagePost(LivingDamageEvent.Post event) {
@@ -24,8 +24,8 @@ public class DPCombatEvents {
 
         // 1. ЗВУКОВАЯ ВОЛНА ВАРДЕНА (Sonic Boom)
         if (source.is(DamageTypes.SONIC_BOOM)) {
-            int baseDuration = DPServerConfig.SONIC_BOOM_DEAFNESS_DURATION.get();
-            int duration = entity.hasEffect(DPEffects.ECHO_LOCATION) ? (int)(baseDuration * 1.5) : baseDuration;
+            int baseDuration = DTServerConfig.SONIC_BOOM_DEAFNESS_DURATION.get();
+            int duration = entity.hasEffect(DTEffects.ECHO_LOCATION) ? (int)(baseDuration * 1.5) : baseDuration;
             int amplifier = 1; // II уровень глухоты (автоматически собьет Эхолокацию в DPEffectInteractionHandler)
 
             applyOrExtendDeafness(entity, duration, amplifier);
@@ -39,7 +39,7 @@ public class DPCombatEvents {
             float factor = Mth.clamp((damage - 4.0f) / 14.0f, 0.0f, 1.0f);
             int duration = Mth.lerpInt(factor, 100, 200); // 5..10 секунд
 
-            if (amplifier > 0 && entity.hasEffect(DPEffects.ECHO_LOCATION)) {
+            if (amplifier > 0 && entity.hasEffect(DTEffects.ECHO_LOCATION)) {
                 duration += 60;
             }
 
@@ -51,7 +51,7 @@ public class DPCombatEvents {
      * Накладывает глухоту на любую живую сущность, не перебивая более сильный или долгий эффект.
      */
     private static void applyOrExtendDeafness(LivingEntity entity, int duration, int amplifier) {
-        MobEffectInstance current = entity.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance current = entity.getEffect(DTEffects.DEAFNESS);
         if (current != null) {
             if (current.getAmplifier() > amplifier) {
                 return;
@@ -60,6 +60,6 @@ public class DPCombatEvents {
                 return;
             }
         }
-        entity.addEffect(new MobEffectInstance(DPEffects.DEAFNESS, duration, amplifier, false, false, true));
+        entity.addEffect(new MobEffectInstance(DTEffects.DEAFNESS, duration, amplifier, false, false, true));
     }
 }

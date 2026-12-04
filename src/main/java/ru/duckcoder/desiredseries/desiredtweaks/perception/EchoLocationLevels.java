@@ -1,5 +1,6 @@
 package ru.duckcoder.desiredseries.desiredtweaks.perception;
 
+import ru.duckcoder.desiredseries.desiredtweaks.core.effect.EchoLocationEffect;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.config.RadiusMap;
 
 /**

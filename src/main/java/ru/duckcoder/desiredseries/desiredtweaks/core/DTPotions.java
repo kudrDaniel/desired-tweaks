@@ -15,7 +15,7 @@ import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
  *
  * <p>Длительности в тиках (20 тиков = 1 секунда).
  */
-public final class DPPotions {
+public final class DTPotions {
 
     public static final DeferredRegister<Potion> POTIONS =
             DeferredRegister.create(Registries.POTION, DesiredTweaks.MOD_ID);
@@ -30,40 +30,40 @@ public final class DPPotions {
     public static final DeferredHolder<Potion, Potion> ECHO_LOCATION =
             POTIONS.register("echo_location", () -> new Potion(
                     "echo_location",
-                    new MobEffectInstance(DPEffects.ECHO_LOCATION, DURATION_NORMAL, AMPLIFIER_I)
+                    new MobEffectInstance(DTEffects.ECHO_LOCATION, DURATION_NORMAL, AMPLIFIER_I)
             ));
 
     public static final DeferredHolder<Potion, Potion> LONG_ECHO_LOCATION =
             POTIONS.register("long_echo_location", () -> new Potion(
                     "long_echo_location",
-                    new MobEffectInstance(DPEffects.ECHO_LOCATION, DURATION_LONG, AMPLIFIER_I)
+                    new MobEffectInstance(DTEffects.ECHO_LOCATION, DURATION_LONG, AMPLIFIER_I)
             ));
 
     public static final DeferredHolder<Potion, Potion> STRONG_ECHO_LOCATION =
             POTIONS.register("strong_echo_location", () -> new Potion(
                     "strong_echo_location",
-                    new MobEffectInstance(DPEffects.ECHO_LOCATION, DURATION_STRONG, AMPLIFIER_II)
+                    new MobEffectInstance(DTEffects.ECHO_LOCATION, DURATION_STRONG, AMPLIFIER_II)
             ));
 
     public static final DeferredHolder<Potion, Potion> DEAFNESS =
             POTIONS.register("deafness", () -> new Potion(
                     "deafness",
-                    new MobEffectInstance(DPEffects.DEAFNESS, DURATION_NORMAL, AMPLIFIER_I)
+                    new MobEffectInstance(DTEffects.DEAFNESS, DURATION_NORMAL, AMPLIFIER_I)
             ));
 
     public static final DeferredHolder<Potion, Potion> LONG_DEAFNESS =
             POTIONS.register("long_deafness", () -> new Potion(
                     "long_deafness",
-                    new MobEffectInstance(DPEffects.DEAFNESS, DURATION_LONG, AMPLIFIER_I)
+                    new MobEffectInstance(DTEffects.DEAFNESS, DURATION_LONG, AMPLIFIER_I)
             ));
 
     public static final DeferredHolder<Potion, Potion> STRONG_DEAFNESS =
             POTIONS.register("strong_deafness", () -> new Potion(
                     "strong_deafness",
-                    new MobEffectInstance(DPEffects.DEAFNESS, DURATION_STRONG, AMPLIFIER_II)
+                    new MobEffectInstance(DTEffects.DEAFNESS, DURATION_STRONG, AMPLIFIER_II)
             ));
 
-    private DPPotions() {}
+    private DTPotions() {}
 
     public static void register(IEventBus modBus) {
         POTIONS.register(modBus);

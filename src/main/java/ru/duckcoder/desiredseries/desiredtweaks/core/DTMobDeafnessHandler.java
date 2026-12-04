@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID)
-public class DPMobDeafnessHandler {
+public class DTMobDeafnessHandler {
 
     // Хранит игровой тик, до которого моб находится в фазе активной дезориентации
     private static final Map<UUID, Long> STUN_UNTIL_TICK = new HashMap<>();
@@ -33,7 +33,7 @@ public class DPMobDeafnessHandler {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof Mob mob)) return;
         if (mob instanceof Warden) return; // Варден обрабатывается отдельно в DPWardenDeafnessHandler
-        if (!event.getEffectInstance().getEffect().is(DPEffects.DEAFNESS.getKey())) return;
+        if (!event.getEffectInstance().getEffect().is(DTEffects.DEAFNESS.getKey())) return;
 
         // Защита от повторного оглушения, если эффект уже висел на мобе
         if (event.getOldEffectInstance() != null) {
@@ -47,8 +47,8 @@ public class DPMobDeafnessHandler {
 
         // 5 секунд (100 тиков) для II уровня глухоты, 3 секунды (60 тиков) для I уровня
         long stunDuration = event.getEffectInstance().getAmplifier() > 0 
-            ? DPServerConfig.DEAFNESS_STUN_TICKS_II.get() 
-            : DPServerConfig.DEAFNESS_STUN_TICKS_I.get();
+            ? DTServerConfig.DEAFNESS_STUN_TICKS_II.get() 
+            : DTServerConfig.DEAFNESS_STUN_TICKS_I.get();
         STUN_UNTIL_TICK.put(mob.getUUID(), mob.level().getGameTime() + stunDuration);
 
         if (mob.level() instanceof ServerLevel serverLevel) {
@@ -65,7 +65,7 @@ public class DPMobDeafnessHandler {
      */
     @SubscribeEvent
     public static void onEffectRemoved(MobEffectEvent.Remove event) {
-        if (event.getEffect().is(DPEffects.DEAFNESS.getKey())) {
+        if (event.getEffect().is(DTEffects.DEAFNESS.getKey())) {
             STUN_UNTIL_TICK.remove(event.getEntity().getUUID());
         }
     }
@@ -76,7 +76,7 @@ public class DPMobDeafnessHandler {
     @SubscribeEvent
     public static void onEffectExpired(MobEffectEvent.Expired event) {
         if (event.getEffectInstance() != null
-                && event.getEffectInstance().getEffect().is(DPEffects.DEAFNESS.getKey())) {
+                && event.getEffectInstance().getEffect().is(DTEffects.DEAFNESS.getKey())) {
             STUN_UNTIL_TICK.remove(event.getEntity().getUUID());
         }
     }
@@ -105,7 +105,7 @@ public class DPMobDeafnessHandler {
         Long stunUntil = STUN_UNTIL_TICK.get(uuid);
         if (stunUntil == null) return;
 
-        MobEffectInstance effect = mob.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance effect = mob.getEffect(DTEffects.DEAFNESS);
         if (effect == null || mob.level().getGameTime() >= stunUntil) {
             STUN_UNTIL_TICK.remove(uuid);
             return;

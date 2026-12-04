@@ -11,7 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
-import ru.duckcoder.desiredseries.desiredtweaks.core.DPEffects;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
 public class DTDeafnessVisualHandler {
@@ -25,7 +25,7 @@ public class DTDeafnessVisualHandler {
         var player = mc.player;
         if (player == null) return;
 
-        MobEffectInstance effect = player.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance effect = player.getEffect(DTEffects.DEAFNESS);
         if (effect == null) return;
 
         int amp = effect.getAmplifier();
@@ -33,7 +33,7 @@ public class DTDeafnessVisualHandler {
 
         // Плавное исчезновение виньетки в последние 2 секунды (40 тиков)
         float fadeOut = Math.min(1.0f, duration / 40.0f);
-        float configStrength = DPClientConfig.VIGNETTE_STRENGTH.get().floatValue();
+        float configStrength = DTClientConfig.VIGNETTE_STRENGTH.get().floatValue();
         float baseStrength = Mth.clamp((amp > 0 ? 0.95f : 0.65f) * fadeOut * configStrength, 0.0f, 1.0f);
 
         // Для RenderPipelines.VIGNETTE интенсивность затемнения задается яркостью RGB (0..255),
@@ -63,7 +63,7 @@ public class DTDeafnessVisualHandler {
         var player = mc.player;
         if (player == null || mc.isPaused()) return;
 
-        MobEffectInstance effect = player.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance effect = player.getEffect(DTEffects.DEAFNESS);
         if (effect == null) return;
 
         // Учитываем настройку "Искажение экрана" (Accessibility -> Distortion Effects)

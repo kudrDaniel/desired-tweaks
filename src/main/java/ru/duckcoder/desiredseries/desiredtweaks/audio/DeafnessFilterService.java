@@ -6,8 +6,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import org.lwjgl.openal.AL;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.EXTEfx;
-import ru.duckcoder.desiredseries.desiredtweaks.core.DPEffects;
-import ru.duckcoder.desiredseries.desiredtweaks.core.DPServerConfig;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTServerConfig;
 
 public final class DeafnessFilterService {
 
@@ -49,11 +49,11 @@ public final class DeafnessFilterService {
         if (player == null)
             return;
 
-        MobEffectInstance effect = player.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance effect = player.getEffect(DTEffects.DEAFNESS);
         if (effect != null) {
             float gainHF = effect.getAmplifier() > 0
-                    ? DPServerConfig.DEAFNESS_FILTER_II.get().floatValue()
-                    : DPServerConfig.DEAFNESS_FILTER_I.get().floatValue();
+                    ? DTServerConfig.DEAFNESS_FILTER_II.get().floatValue()
+                    : DTServerConfig.DEAFNESS_FILTER_I.get().floatValue();
             applyFilter(channel, gainHF);
         }
     }
@@ -63,7 +63,7 @@ public final class DeafnessFilterService {
         if (player == null)
             return;
 
-        MobEffectInstance effect = player.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance effect = player.getEffect(DTEffects.DEAFNESS);
         boolean isActive = effect != null;
         int amp = isActive ? effect.getAmplifier() : -1;
 
@@ -74,8 +74,8 @@ public final class DeafnessFilterService {
         lastAmplifier = amp;
 
         float gainHF = isActive
-                ? (amp > 0 ? DPServerConfig.DEAFNESS_FILTER_II.get().floatValue()
-                        : DPServerConfig.DEAFNESS_FILTER_I.get().floatValue())
+                ? (amp > 0 ? DTServerConfig.DEAFNESS_FILTER_II.get().floatValue()
+                        : DTServerConfig.DEAFNESS_FILTER_I.get().floatValue())
                 : 1.0f;
 
         var engine = Minecraft.getInstance().getSoundManager().soundEngine;

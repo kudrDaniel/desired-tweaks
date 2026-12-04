@@ -14,7 +14,7 @@ import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
  * Регистрация предметов. Пока один — пульсирующий осколок эха,
  * который используется как brewing-ингредиент.
  */
-public final class DPItems {
+public final class DTItems {
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(DesiredTweaks.MOD_ID);
 
@@ -24,12 +24,12 @@ public final class DPItems {
                     .rarity(Rarity.UNCOMMON)
                     .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
-    private DPItems() {
+    private DTItems() {
     }
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
-        modBus.addListener(DPItems::addCreative);
+        modBus.addListener(DTItems::addCreative);
     }
 
     private static void addCreative(BuildCreativeModeTabContentsEvent event) {

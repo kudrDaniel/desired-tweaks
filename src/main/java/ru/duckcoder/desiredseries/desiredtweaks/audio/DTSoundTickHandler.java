@@ -12,7 +12,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
-import ru.duckcoder.desiredseries.desiredtweaks.core.DPEffects;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
 public class DTSoundTickHandler {
@@ -42,7 +42,7 @@ public class DTSoundTickHandler {
         // 1. ОБНОВЛЕНИЕ LOW-PASS ФИЛЬТРА И ЗВОНА ПРИ ГЛУХОТЕ
         DeafnessFilterService.updateAllChannels();
 
-        MobEffectInstance deafEffect = player.getEffect(DPEffects.DEAFNESS);
+        MobEffectInstance deafEffect = player.getEffect(DTEffects.DEAFNESS);
         boolean isDeaf = deafEffect != null;
 
         if (isDeaf) {
@@ -63,7 +63,7 @@ public class DTSoundTickHandler {
         wasDeaf = isDeaf;
 
         // 2. ЩЕЛЧКИ ЭХОЛОКАЦИИ В ТАКТ ПУЛЬСАЦИИ (каждые 50 тиков = 2.5 сек)
-        if (player.hasEffect(DPEffects.ECHO_LOCATION) && !player.hasEffect(DPEffects.DEAFNESS)) {
+        if (player.hasEffect(DTEffects.ECHO_LOCATION) && !player.hasEffect(DTEffects.DEAFNESS)) {
             long gameTime = player.level().getGameTime();
             // Срабатывает на пике косинусоиды (exactTicks % 50 == 25)
             if (gameTime % 50 == 25) {
