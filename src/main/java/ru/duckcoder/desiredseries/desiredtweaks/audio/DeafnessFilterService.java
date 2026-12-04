@@ -64,8 +64,8 @@ public final class DeafnessFilterService {
             return;
 
         MobEffectInstance effect = player.getEffect(DTEffects.DEAFNESS);
-        boolean isActive = effect != null;
-        int amp = isActive ? effect.getAmplifier() : -1;
+        int amp = effect != null ? effect.getAmplifier() : -1;
+        boolean isActive = amp >= 0;
 
         if (isActive == wasActive && amp == lastAmplifier)
             return;

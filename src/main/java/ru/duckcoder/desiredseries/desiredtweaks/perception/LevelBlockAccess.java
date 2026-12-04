@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
@@ -44,7 +43,7 @@ public final class LevelBlockAccess implements BlockAccess {
         // В 26.2 Holder.tags() возвращает Stream<TagKey<Block>> — .stream() не нужен.
         Holder<Block> holder = BuiltInRegistries.BLOCK.wrapAsHolder(block);
         Set<Identifier> tags = holder.tags()
-                .map(TagKey::location)
+                .map(tag -> tag.location())
                 .collect(Collectors.toUnmodifiableSet());
         return Optional.of(new BlockSnapshot(id, tags));
     }

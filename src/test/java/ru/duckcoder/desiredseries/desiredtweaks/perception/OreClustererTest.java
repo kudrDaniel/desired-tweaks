@@ -1,7 +1,6 @@
 package ru.duckcoder.desiredseries.desiredtweaks.perception;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.shapes.Shapes;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

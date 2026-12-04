@@ -65,6 +65,10 @@
   "desiredtweaks.configuration.vignette_strength": "Сила виньетки",
   "desiredtweaks.configuration.vignette_strength.tooltip": "Интенсивность затемнения по краям экрана во время Глухоты.",
 
+  "desiredtweaks.configuration.tinnitus_volume": "Громкость звона в ушах",
+  "desiredtweaks.configuration.tinnitus_volume.tooltip": "Множитель громкости высокочастотного звона при Глухоте (0.0 — отключить).",
+
+
   "desiredtweaks.configuration.deafness_stun_ticks_1": "Длительность оглушения мобов I (тики)",
   "desiredtweaks.configuration.deafness_stun_ticks_1.tooltip": "Длительность в тиках, на которую мобы дезориентируются при получении Глухоты I.",
 

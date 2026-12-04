@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.level.Level;
@@ -44,6 +45,8 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
 public class DTOreRenderHandler {
+    @SuppressWarnings("deprecation")
+    private static final Identifier BLOCK_ATLAS = TextureAtlas.LOCATION_BLOCKS;
 
     private static final Map<UUID, OreHighlightService> SERVICES = new HashMap<>();
 
@@ -57,7 +60,7 @@ public class DTOreRenderHandler {
     public static final RenderType BLOCK_XRAY_TYPE = RenderType.create(
             "block_xray",
             RenderSetup.builder(DTClientSetup.BLOCK_XRAY)
-                    .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS,
+                    .withTexture("Sampler0", BLOCK_ATLAS,
                             () -> RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE,
                                     AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.NEAREST, true))
                     .useLightmap()

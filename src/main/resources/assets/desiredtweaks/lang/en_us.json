@@ -65,6 +65,10 @@
   "desiredtweaks.configuration.vignette_strength": "Vignette Strength",
   "desiredtweaks.configuration.vignette_strength.tooltip": "Intensity of the dark vignette effect during Deafness.",
 
+  "desiredtweaks.configuration.tinnitus_volume": "Tinnitus Ringing Volume",
+  "desiredtweaks.configuration.tinnitus_volume.tooltip": "Volume multiplier for the high-pitched ringing sound during Deafness (0.0 to disable).",
+
+
   "desiredtweaks.configuration.deafness_stun_ticks_1": "Deafness I Stun Duration (ticks)",
   "desiredtweaks.configuration.deafness_stun_ticks_1.tooltip": "Duration in ticks during which mobs are disoriented upon receiving Deafness I.",
 
