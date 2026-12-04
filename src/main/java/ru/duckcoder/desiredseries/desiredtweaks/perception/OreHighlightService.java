@@ -7,40 +7,31 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Логика поиска подсвечиваемых блоков вокруг игрока.
- *
- * <p>Экземпляр — на игрока: кэш персонален и не разделяется.
- * Параметры кэша: TTL 20 тиков, сброс при смещении центра &gt; 8 блоков
- * либо при изменении радиуса.
- */
 public final class OreHighlightService {
 
-    /** Время жизни кэша в тиках. */
     static final int CACHE_TTL_TICKS = 20;
-
-    /** Максимальное смещение центра, при котором кэш ещё считается валидным (в блоках). */
     static final int MAX_DRIFT_BLOCKS = 8;
-
     private static final long MAX_DRIFT_SQUARED = (long) MAX_DRIFT_BLOCKS * MAX_DRIFT_BLOCKS;
 
-    /** Одна подсвечиваемая позиция с вычисленным цветом (ARGB, alpha = 0xFF). */
     public record Highlight(BlockPos pos, int color) {}
+    
+    // Новый рекорд: сразу храним и блоки, и готовые кластеры
+    public record ScanResult(List<Highlight> highlights, List<OreCluster> clusters) {}
 
-    private List<Highlight> cachedResult;
+    private ScanResult cachedResult;
     private long cachedTick = Long.MIN_VALUE;
     private BlockPos cachedCenter;
     private int cachedRadius = -1;
 
-    /**
-     * Чистое сканирование без кэша. Обходит куб
-     * {@code [center-r, center+r]} по всем осям.
-     */
-    public static List<Highlight> scan(BlockPos center, int radius, BlockAccess access, OreHighlightConfig config) {
+    public static ScanResult scan(BlockPos center, int radius, BlockAccess access, OreHighlightConfig config) {
         List<Highlight> result = new ArrayList<>();
+        int rSq = radius * radius; // Оптимизация: сфера вместо куба
+        
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx * dx + dy * dy + dz * dz > rSq) continue; // Отсекаем углы
+                    
                     BlockPos pos = center.offset(dx, dy, dz);
                     Optional<BlockSnapshot> sample = access.sample(pos);
                     if (sample.isEmpty()) continue;
@@ -50,18 +41,18 @@ public final class OreHighlightService {
                 }
             }
         }
-        return List.copyOf(result);
+        
+        List<Highlight> immutableHighlights = List.copyOf(result);
+        List<OreCluster> clusters = OreClusterer.cluster(immutableHighlights);
+        return new ScanResult(immutableHighlights, clusters);
     }
 
-    /**
-     * Сканирование с кэшем. Возвращает закэшированный результат,
-     * если он ещё актуален на тике {@code currentTick}; иначе пересчитывает.
-     */
-    public List<Highlight> get(long currentTick, BlockPos center, int radius, BlockAccess access, OreHighlightConfig config) {
+    public ScanResult get(long currentTick, BlockPos center, int radius, BlockAccess access, OreHighlightConfig config) {
         boolean valid = cachedResult != null
                 && cachedRadius == radius
                 && (currentTick - cachedTick) < CACHE_TTL_TICKS
                 && driftSquared(cachedCenter, center) <= MAX_DRIFT_SQUARED;
+                
         if (!valid) {
             cachedResult = scan(center, radius, access, config);
             cachedTick = currentTick;

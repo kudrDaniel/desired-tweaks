@@ -84,6 +84,6 @@ public final class OreClusterer {
             merged = Shapes.joinUnoptimized(merged, blockShape, BooleanOp.OR);
         }
 
-        return new OreCluster(origin, merged.optimize(), color);
+        return new OreCluster(origin, merged.optimize(), color, blocks);
     }
 }

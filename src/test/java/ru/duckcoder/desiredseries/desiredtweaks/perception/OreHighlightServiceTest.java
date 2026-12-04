@@ -3,6 +3,8 @@ package ru.duckcoder.desiredseries.desiredtweaks.perception;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
+
+import ru.duckcoder.desiredseries.desiredtweaks.perception.OreHighlightService.ScanResult;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.config.OreHighlightConfig;
 
 import java.util.HashMap;
@@ -40,12 +42,12 @@ class OreHighlightServiceTest {
         map.put(new BlockPos(1, 0, 0), ore(DIAMOND_ORE));
         map.put(new BlockPos(0, 2, 0), ore(IRON_ORE));
 
-        List<OreHighlightService.Highlight> result =
+        ScanResult result =
                 OreHighlightService.scan(center, 4, map, CONFIG);
 
-        assertEquals(2, result.size());
-        assertTrue(result.stream().anyMatch(h -> h.color() == 0xFF4AEDD9), "diamond color");
-        assertTrue(result.stream().anyMatch(h -> h.color() == 0xFFFFFFFF), "iron inherits parent color");
+        assertEquals(2, result.highlights().size());
+        assertTrue(result.highlights().stream().anyMatch(h -> h.color() == 0xFF4AEDD9), "diamond color");
+        assertTrue(result.highlights().stream().anyMatch(h -> h.color() == 0xFFFFFFFF), "iron inherits parent color");
     }
 
     @Test
@@ -55,11 +57,11 @@ class OreHighlightServiceTest {
         map.put(new BlockPos(1, 0, 0), stone());
         map.put(new BlockPos(2, 0, 0), ore(DIAMOND_ORE));
 
-        List<OreHighlightService.Highlight> result =
+        ScanResult result =
                 OreHighlightService.scan(center, 4, map, CONFIG);
 
-        assertEquals(1, result.size());
-        assertEquals(new BlockPos(2, 0, 0), result.get(0).pos());
+        assertEquals(1, result.highlights().size());
+        assertEquals(new BlockPos(2, 0, 0), result.highlights().get(0).pos());
     }
 
     @Test
@@ -69,11 +71,11 @@ class OreHighlightServiceTest {
         map.put(new BlockPos(1, 0, 0), ore(DIAMOND_ORE));
         // позиция (2,0,0) в Map отсутствует -> sample() == Optional.empty() -> пропускается
 
-        List<OreHighlightService.Highlight> result =
+        ScanResult result =
                 OreHighlightService.scan(center, 4, map, CONFIG);
 
-        assertEquals(1, result.size());
-        assertEquals(new BlockPos(1, 0, 0), result.get(0).pos());
+        assertEquals(1, result.highlights().size());
+        assertEquals(new BlockPos(1, 0, 0), result.highlights().get(0).pos());
     }
 
     @Test
@@ -83,11 +85,11 @@ class OreHighlightServiceTest {
         map.put(new BlockPos(3, 0, 0), ore(DIAMOND_ORE));   // внутри радиуса 4
         map.put(new BlockPos(10, 0, 0), ore(DIAMOND_ORE));  // за пределами куба [-4,4]^3
 
-        List<OreHighlightService.Highlight> result =
+        ScanResult result =
                 OreHighlightService.scan(center, 4, map, CONFIG);
 
-        assertEquals(1, result.size());
-        assertEquals(new BlockPos(3, 0, 0), result.get(0).pos());
+        assertEquals(1, result.highlights().size());
+        assertEquals(new BlockPos(3, 0, 0), result.highlights().get(0).pos());
     }
 
     @Test

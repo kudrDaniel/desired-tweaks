@@ -1,5 +1,7 @@
 package ru.duckcoder.desiredseries.desiredtweaks.client;
 
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
@@ -20,8 +22,16 @@ public class DTClientSetup {
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .build();
 
+    public static final RenderPipeline BLOCK_XRAY = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(DesiredTweaks.MOD_ID, "pipeline/block_xray"))
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .build();
+
     @SubscribeEvent
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(LINES_NO_DEPTH);
+        event.registerPipeline(BLOCK_XRAY);
     }
 }
