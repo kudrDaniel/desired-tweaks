@@ -101,7 +101,7 @@ public class DTClientRenderHandler {
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || !player.hasEffect(DPEffects.ECHO_LOCATION))
+        if (player == null || !player.hasEffect(DPEffects.ECHO_LOCATION) || player.hasEffect(DPEffects.DEAFNESS))
             return;
 
         MobEffectInstance effect = player.getEffect(DPEffects.ECHO_LOCATION);
@@ -164,7 +164,7 @@ public class DTClientRenderHandler {
                 double baseAlpha = 25.0 + 60.0 * pulse;
                 int texAlpha = (int) Math.round(baseAlpha * nearFactor);
                 // if (texAlpha < 4)
-                //    continue;
+                // continue;
 
                 int goldTint = (texAlpha << 24) | 0xFFD700;
                 Set<BlockPos> clusterBlockSet = new HashSet<>(cluster.blocks());

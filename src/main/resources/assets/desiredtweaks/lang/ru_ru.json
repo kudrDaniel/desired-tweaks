@@ -1,0 +1,34 @@
+{
+  "item.desiredtweaks.pulsating_echo_shard": "Пульсирующий осколок эха",
+
+  "effect.desiredtweaks.echo_location": "Эхолокация",
+  "effect.desiredtweaks.deafness": "Глухота",
+
+  "item.minecraft.potion.effect.echo_location": "Зелье эхолокации",
+  "item.minecraft.potion.effect.long_echo_location": "Зелье эхолокации",
+  "item.minecraft.potion.effect.strong_echo_location": "Зелье эхолокации",
+  "item.minecraft.potion.effect.deafness": "Зелье глухоты",
+  "item.minecraft.potion.effect.long_deafness": "Зелье глухоты",
+  "item.minecraft.potion.effect.strong_deafness": "Зелье глухоты",
+
+  "item.minecraft.splash_potion.effect.echo_location": "Взрывное зелье эхолокации",
+  "item.minecraft.splash_potion.effect.long_echo_location": "Взрывное зелье эхолокации",
+  "item.minecraft.splash_potion.effect.strong_echo_location": "Взрывное зелье эхолокации",
+  "item.minecraft.splash_potion.effect.deafness": "Взрывное зелье глухоты",
+  "item.minecraft.splash_potion.effect.long_deafness": "Взрывное зелье глухоты",
+  "item.minecraft.splash_potion.effect.strong_deafness": "Взрывное зелье глухоты",
+
+  "item.minecraft.lingering_potion.effect.echo_location": "Туманное зелье эхолокации",
+  "item.minecraft.lingering_potion.effect.long_echo_location": "Туманное зелье эхолокации",
+  "item.minecraft.lingering_potion.effect.strong_echo_location": "Туманное зелье эхолокации",
+  "item.minecraft.lingering_potion.effect.deafness": "Туманное зелье глухоты",
+  "item.minecraft.lingering_potion.effect.long_deafness": "Туманное зелье глухоты",
+  "item.minecraft.lingering_potion.effect.strong_deafness": "Туманное зелье глухоты",
+
+  "item.minecraft.tipped_arrow.effect.echo_location": "Стрела эхолокации",
+  "item.minecraft.tipped_arrow.effect.long_echo_location": "Стрела эхолокации",
+  "item.minecraft.tipped_arrow.effect.strong_echo_location": "Стрела эхолокации",
+  "item.minecraft.tipped_arrow.effect.deafness": "Стрела глухоты",
+  "item.minecraft.tipped_arrow.effect.long_deafness": "Стрела глухоты",
+  "item.minecraft.tipped_arrow.effect.strong_deafness": "Стрела глухоты"
+}
