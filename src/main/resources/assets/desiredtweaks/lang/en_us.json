@@ -30,5 +30,50 @@
   "item.minecraft.tipped_arrow.effect.strong_echo_location": "Arrow of Echo Location",
   "item.minecraft.tipped_arrow.effect.deafness": "Arrow of Deafness",
   "item.minecraft.tipped_arrow.effect.long_deafness": "Arrow of Deafness",
-  "item.minecraft.tipped_arrow.effect.strong_deafness": "Arrow of Deafness"
+  "item.minecraft.tipped_arrow.effect.strong_deafness": "Arrow of Deafness",
+
+  "desiredtweaks.configuration.title": "Desired Tweaks Configuration",
+  "desiredtweaks.configuration.section.desiredtweaks.server.toml": "Server Settings",
+  "desiredtweaks.configuration.section.desiredtweaks.server.toml.title": "Server Settings",
+  "desiredtweaks.configuration.section.desiredtweaks.client.toml": "Client Settings",
+  "desiredtweaks.configuration.section.desiredtweaks.client.toml.title": "Client Settings",
+
+  "desiredtweaks.configuration.radius_level_1": "Echo Location I Radius",
+  "desiredtweaks.configuration.radius_level_1.tooltip": "The block radius of the ore highlight for Echo Location I.",
+
+  "desiredtweaks.configuration.radius_level_2": "Echo Location II Radius",
+  "desiredtweaks.configuration.radius_level_2.tooltip": "The block radius of the ore highlight for Echo Location II.",
+
+  "desiredtweaks.configuration.ore_rules": "Ore Highlight Rules",
+  "desiredtweaks.configuration.ore_rules.tooltip": "A list of rules defining which blocks to highlight and their colors.\nFormat: name=<unique_name>; parent=<parent_name>; id=<block_id> or tag=<#tag>; color=#<HEX>",
+
+  "desiredtweaks.configuration.deafness_filter_1": "Deafness I Filter",
+  "desiredtweaks.configuration.deafness_filter_1.tooltip": "Low-pass filter intensity for Deafness I (0.0 = mute all highs, 1.0 = no filter).",
+
+  "desiredtweaks.configuration.deafness_filter_2": "Deafness II Filter",
+  "desiredtweaks.configuration.deafness_filter_2.tooltip": "Low-pass filter intensity for Deafness II.",
+
+  "desiredtweaks.configuration.render_mode": "Render Mode",
+  "desiredtweaks.configuration.render_mode.tooltip": "How to display highlighted ores.",
+
+  "desiredtweaks.configuration.outline_width": "Outline Width",
+  "desiredtweaks.configuration.outline_width.tooltip": "The thickness of the outline lines.",
+
+  "desiredtweaks.configuration.texture_reveal_mult": "Texture Reveal Distance",
+  "desiredtweaks.configuration.texture_reveal_mult.tooltip": "Percentage of the radius where ore textures start appearing.",
+
+  "desiredtweaks.configuration.vignette_strength": "Vignette Strength",
+  "desiredtweaks.configuration.vignette_strength.tooltip": "Intensity of the dark vignette effect during Deafness.",
+
+  "desiredtweaks.configuration.deafness_stun_ticks_1": "Deafness I Stun Duration (ticks)",
+  "desiredtweaks.configuration.deafness_stun_ticks_1.tooltip": "Duration in ticks during which mobs are disoriented upon receiving Deafness I.",
+
+  "desiredtweaks.configuration.deafness_stun_ticks_2": "Deafness II Stun Duration (ticks)",
+  "desiredtweaks.configuration.deafness_stun_ticks_2.tooltip": "Duration in ticks during which mobs are disoriented upon receiving Deafness II.",
+
+  "desiredtweaks.configuration.sonic_boom_deafness_duration": "Sonic Boom Deafness Duration (ticks)",
+  "desiredtweaks.configuration.sonic_boom_deafness_duration.tooltip": "Base duration in ticks of Deafness inflicted by the Warden's Sonic Boom attack.",
+
+  "desiredtweaks.configuration.edit_ore_rules": "Edit Ore Highlight Rules",
+  "desiredtweaks.configuration.ore_rule_editor.title": "Ore Highlight Rules Editor"
 }

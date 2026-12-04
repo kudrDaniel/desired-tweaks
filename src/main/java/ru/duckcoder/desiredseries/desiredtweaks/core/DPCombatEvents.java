@@ -24,8 +24,8 @@ public class DPCombatEvents {
 
         // 1. ЗВУКОВАЯ ВОЛНА ВАРДЕНА (Sonic Boom)
         if (source.is(DamageTypes.SONIC_BOOM)) {
-            // Если слух был обострен эхолокацией, удар Вардена оглушает дольше (15 сек вместо 10)
-            int duration = entity.hasEffect(DPEffects.ECHO_LOCATION) ? 300 : 200;
+            int baseDuration = DPServerConfig.SONIC_BOOM_DEAFNESS_DURATION.get();
+            int duration = entity.hasEffect(DPEffects.ECHO_LOCATION) ? (int)(baseDuration * 1.5) : baseDuration;
             int amplifier = 1; // II уровень глухоты (автоматически собьет Эхолокацию в DPEffectInteractionHandler)
 
             applyOrExtendDeafness(entity, duration, amplifier);

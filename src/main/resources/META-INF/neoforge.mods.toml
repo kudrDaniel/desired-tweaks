@@ -36,11 +36,14 @@ displayName="${mod_name}" #mandatory
 #credits="" #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
-#authors=""
+authors="duckcoder"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+A vanilla-like collection of balanced gameplay mechanics.
+
+Features Echo Location potions crafted from Ancient City Echo Shards to reveal nearby ores, and a tactical Deafness effect with real OpenAL low-pass audio filtering.
+
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

@@ -30,5 +30,50 @@
   "item.minecraft.tipped_arrow.effect.strong_echo_location": "Стрела эхолокации",
   "item.minecraft.tipped_arrow.effect.deafness": "Стрела глухоты",
   "item.minecraft.tipped_arrow.effect.long_deafness": "Стрела глухоты",
-  "item.minecraft.tipped_arrow.effect.strong_deafness": "Стрела глухоты"
+  "item.minecraft.tipped_arrow.effect.strong_deafness": "Стрела глухоты",
+
+  "desiredtweaks.configuration.title": "Настройки Desired Tweaks",
+  "desiredtweaks.configuration.section.desiredtweaks.server.toml": "Серверные настройки",
+  "desiredtweaks.configuration.section.desiredtweaks.server.toml.title": "Серверные настройки",
+  "desiredtweaks.configuration.section.desiredtweaks.client.toml": "Клиентские настройки",
+  "desiredtweaks.configuration.section.desiredtweaks.client.toml.title": "Клиентские настройки",
+
+  "desiredtweaks.configuration.radius_level_1": "Радиус Эхолокации I",
+  "desiredtweaks.configuration.radius_level_1.tooltip": "Радиус подсветки руд в блоках для Эхолокации I уровня.",
+
+  "desiredtweaks.configuration.radius_level_2": "Радиус Эхолокации II",
+  "desiredtweaks.configuration.radius_level_2.tooltip": "Радиус подсветки руд в блоках для Эхолокации II уровня.",
+
+  "desiredtweaks.configuration.ore_rules": "Правила подсветки руд",
+  "desiredtweaks.configuration.ore_rules.tooltip": "Список правил, определяющих подсвечиваемые блоки и их цвета.\nФормат: name=<уникальное_имя>; parent=<имя_родителя>; id=<id_блока> или tag=<#тег>; color=#<HEX>",
+
+  "desiredtweaks.configuration.deafness_filter_1": "Фильтр Глухоты I",
+  "desiredtweaks.configuration.deafness_filter_1.tooltip": "Интенсивность фильтра нижних частот для Глухоты I (0.0 = глушить все высокие, 1.0 = без фильтра).",
+
+  "desiredtweaks.configuration.deafness_filter_2": "Фильтр Глухоты II",
+  "desiredtweaks.configuration.deafness_filter_2.tooltip": "Интенсивность фильтра нижних частот для Глухоты II.",
+
+  "desiredtweaks.configuration.render_mode": "Режим отображения",
+  "desiredtweaks.configuration.render_mode.tooltip": "Способ отображения подсвеченных руд.",
+
+  "desiredtweaks.configuration.outline_width": "Толщина контура",
+  "desiredtweaks.configuration.outline_width.tooltip": "Толщина линий обводки руд.",
+
+  "desiredtweaks.configuration.texture_reveal_mult": "Дистанция проявления текстур",
+  "desiredtweaks.configuration.texture_reveal_mult.tooltip": "Доля радиуса поиска, с которой начинают проявляться текстуры руд.",
+
+  "desiredtweaks.configuration.vignette_strength": "Сила виньетки",
+  "desiredtweaks.configuration.vignette_strength.tooltip": "Интенсивность затемнения по краям экрана во время Глухоты.",
+
+  "desiredtweaks.configuration.deafness_stun_ticks_1": "Длительность оглушения мобов I (тики)",
+  "desiredtweaks.configuration.deafness_stun_ticks_1.tooltip": "Длительность в тиках, на которую мобы дезориентируются при получении Глухоты I.",
+
+  "desiredtweaks.configuration.deafness_stun_ticks_2": "Длительность оглушения мобов II (тики)",
+  "desiredtweaks.configuration.deafness_stun_ticks_2.tooltip": "Длительность в тиках, на которую мобы дезориентируются при получении Глухоты II.",
+
+  "desiredtweaks.configuration.sonic_boom_deafness_duration": "Глухота от звукового удара (тики)",
+  "desiredtweaks.configuration.sonic_boom_deafness_duration.tooltip": "Базовая длительность в тиках эффекта Глухоты, накладываемого звуковой волной Вардена.",
+
+  "desiredtweaks.configuration.edit_ore_rules": "Настроить правила подсветки руд",
+  "desiredtweaks.configuration.ore_rule_editor.title": "Редактор правил подсветки руд"
 }

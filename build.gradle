@@ -30,7 +30,7 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
 }
 
 // Mojang ships Java 25 to end users in 26.2, so mods should target Java 25.
@@ -68,7 +68,7 @@ runs {
 
     server {
         systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        argument '--nogui'
+        // argument '--nogui'
     }
 
     // This run config launches GameTestServer and runs all registered gametests, then exits.

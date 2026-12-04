@@ -33,7 +33,8 @@ public class DTDeafnessVisualHandler {
 
         // Плавное исчезновение виньетки в последние 2 секунды (40 тиков)
         float fadeOut = Math.min(1.0f, duration / 40.0f);
-        float baseStrength = (amp > 0 ? 0.95f : 0.65f) * fadeOut;
+        float configStrength = DPClientConfig.VIGNETTE_STRENGTH.get().floatValue();
+        float baseStrength = Mth.clamp((amp > 0 ? 0.95f : 0.65f) * fadeOut * configStrength, 0.0f, 1.0f);
 
         // Для RenderPipelines.VIGNETTE интенсивность затемнения задается яркостью RGB (0..255),
         // так как смешивание идет мультипликативно (ONE_MINUS_SRC_COLOR).

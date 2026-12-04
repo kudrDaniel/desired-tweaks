@@ -1,0 +1,31 @@
+package ru.duckcoder.desiredseries.desiredtweaks.client;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+import ru.duckcoder.desiredseries.desiredtweaks.core.RenderMode;
+
+public class DPClientConfig {
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.EnumValue<RenderMode> RENDER_MODE = BUILDER
+            .comment("Rendering mode for ores: OUTLINE, TEXTURE, or BOTH")
+            .translation("desiredtweaks.configuration.render_mode")
+            .defineEnum("renderMode", RenderMode.BOTH);
+
+    public static final ModConfigSpec.DoubleValue OUTLINE_WIDTH = BUILDER
+            .comment("Width of the outline lines")
+            .translation("desiredtweaks.configuration.outline_width")
+            .defineInRange("outlineWidth", 2.0, 0.1, 10.0);
+
+    public static final ModConfigSpec.DoubleValue TEXTURE_REVEAL_MULT = BUILDER
+            .comment("Multiplier for the radius at which textures become visible (0.0 to 1.0)")
+            .translation("desiredtweaks.configuration.texture_reveal_mult")
+            .defineInRange("textureRevealMultiplier", 0.8, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue VIGNETTE_STRENGTH = BUILDER
+            .comment("Vignette strength for Deafness (1.0 = default)")
+            .translation("desiredtweaks.configuration.vignette_strength")
+            .defineInRange("vignetteStrength", 1.0, 0.0, 2.0);
+
+    // ИСПРАВЛЕНИЕ 2: Делаем SPEC публичным
+    public static final ModConfigSpec SPEC = BUILDER.build();
+}

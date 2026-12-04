@@ -46,7 +46,9 @@ public class DPMobDeafnessHandler {
         mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
 
         // 5 секунд (100 тиков) для II уровня глухоты, 3 секунды (60 тиков) для I уровня
-        long stunDuration = event.getEffectInstance().getAmplifier() > 0 ? 100L : 60L;
+        long stunDuration = event.getEffectInstance().getAmplifier() > 0 
+            ? DPServerConfig.DEAFNESS_STUN_TICKS_II.get() 
+            : DPServerConfig.DEAFNESS_STUN_TICKS_I.get();
         STUN_UNTIL_TICK.put(mob.getUUID(), mob.level().getGameTime() + stunDuration);
 
         if (mob.level() instanceof ServerLevel serverLevel) {

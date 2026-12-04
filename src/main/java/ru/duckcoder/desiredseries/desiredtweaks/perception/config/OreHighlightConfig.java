@@ -32,7 +32,7 @@ public final class OreHighlightConfig {
         this.rules = List.copyOf(rules);
     }
 
-    public static OreHighlightConfig parse(List<String> lines) {
+    public static OreHighlightConfig parse(List<? extends String> lines) {
         List<Rule> rules = new ArrayList<>();
         Set<String> seenNames = new HashSet<>();
         for (int i = 0; i < lines.size(); i++) {
@@ -114,17 +114,23 @@ public final class OreHighlightConfig {
         rule.name = name;
         rule.parentName = kv.get("parent");
 
-        String id = kv.get("id");
-        String tag = kv.get("tag");
-        if (id != null && tag != null) {
+        String idStr = kv.get("id");
+        String tagStr = kv.get("tag");
+        if (idStr != null && tagStr != null) {
             throw new IllegalArgumentException("Rule '" + name + "' cannot have both id and tag");
         }
-        if (id != null) rule.id = parseIdentifier(id);
-        if (tag != null) {
-            if (!tag.startsWith("#")) {
-                throw new IllegalArgumentException("Tag must start with '#' in rule '" + name + "'");
+        if (idStr != null) {
+            for (String id : idStr.split(",")) {
+                rule.ids.add(parseIdentifier(id.trim()));
             }
-            rule.tag = parseIdentifier(tag.substring(1));
+        }
+        if (tagStr != null) {
+            for (String tag : tagStr.split(",")) {
+                if (!tag.trim().startsWith("#")) {
+                    throw new IllegalArgumentException("Tag must start with '#' in rule '" + name + "'");
+                }
+                rule.tags.add(parseIdentifier(tag.trim().substring(1)));
+            }
         }
 
         String color = kv.get("color");
@@ -165,19 +171,29 @@ public final class OreHighlightConfig {
         String name;
         String parentName;
         Rule parent;
-        Identifier id;
-        Identifier tag;
+        Set<Identifier> ids = new HashSet<>();   // Изменено
+        Set<Identifier> tags = new HashSet<>();  // Изменено
         Integer color;
 
         boolean matches(Identifier blockId, Predicate<Identifier> tagLookup) {
-            if (id != null) return id.equals(blockId);
-            if (tag != null) return tagLookup.test(tag);
+            if (!ids.isEmpty() && ids.contains(blockId)) return true;
+            if (!tags.isEmpty()) {
+                for (Identifier tag : tags) {
+                    if (tagLookup.test(tag)) return true;
+                }
+            }
             return false;
         }
 
         int specificity() {
-            if (id != null) return 1_000_000;
-            if (tag != null) return countPathSegments(tag.getPath());
+            if (!ids.isEmpty()) return 1_000_000;
+            if (!tags.isEmpty()) {
+                int maxDepth = 0;
+                for (Identifier tag : tags) {
+                    maxDepth = Math.max(maxDepth, countPathSegments(tag.getPath()));
+                }
+                return maxDepth;
+            }
             return 0;
         }
     }

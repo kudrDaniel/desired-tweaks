@@ -7,6 +7,7 @@ import org.lwjgl.openal.AL;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.EXTEfx;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DPEffects;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DPServerConfig;
 
 public final class DeafnessFilterService {
 
@@ -33,7 +34,8 @@ public final class DeafnessFilterService {
     }
 
     public static void applyFilter(Channel channel, float gainHF) {
-        if (!ensureFilterExists()) return;
+        if (!ensureFilterExists())
+            return;
         EXTEfx.alFilterf(filterId, EXTEfx.AL_LOWPASS_GAINHF, gainHF);
         AL10.alSourcei(channel.source, EXTEfx.AL_DIRECT_FILTER, filterId);
     }
@@ -44,29 +46,37 @@ public final class DeafnessFilterService {
 
     public static void onPlaySound(Channel channel) {
         var player = Minecraft.getInstance().player;
-        if (player == null) return;
+        if (player == null)
+            return;
 
         MobEffectInstance effect = player.getEffect(DPEffects.DEAFNESS);
         if (effect != null) {
-            float gainHF = effect.getAmplifier() > 0 ? 0.05f : 0.2f;
+            float gainHF = effect.getAmplifier() > 0
+                    ? DPServerConfig.DEAFNESS_FILTER_II.get().floatValue()
+                    : DPServerConfig.DEAFNESS_FILTER_I.get().floatValue();
             applyFilter(channel, gainHF);
         }
     }
 
     public static void updateAllChannels() {
         var player = Minecraft.getInstance().player;
-        if (player == null) return;
+        if (player == null)
+            return;
 
         MobEffectInstance effect = player.getEffect(DPEffects.DEAFNESS);
         boolean isActive = effect != null;
         int amp = isActive ? effect.getAmplifier() : -1;
 
-        if (isActive == wasActive && amp == lastAmplifier) return;
+        if (isActive == wasActive && amp == lastAmplifier)
+            return;
 
         wasActive = isActive;
         lastAmplifier = amp;
 
-        float gainHF = isActive ? (amp > 0 ? 0.05f : 0.2f) : 1.0f;
+        float gainHF = isActive
+                ? (amp > 0 ? DPServerConfig.DEAFNESS_FILTER_II.get().floatValue()
+                        : DPServerConfig.DEAFNESS_FILTER_I.get().floatValue())
+                : 1.0f;
 
         var engine = Minecraft.getInstance().getSoundManager().soundEngine;
         for (var handle : engine.instanceToChannel.values()) {
