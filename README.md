@@ -9,7 +9,7 @@ A balanced, *vanilla-like* Minecraft mod for **NeoForge 26.2** that expands the 
 * **In-Game Tree Configuration:** Customize ore tags, individual block IDs, HEX colors, radii, and audio/visual thresholds directly in-game.
 
 ## Download
-* [Modrinth](https://modrinth.com)
+* [Modrinth](https://modrinth.com/mod/desired-tweaks)
 
 ## License
 This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
