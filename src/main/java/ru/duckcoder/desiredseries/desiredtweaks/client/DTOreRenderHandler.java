@@ -20,6 +20,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.level.Level;
@@ -37,10 +38,8 @@ import ru.duckcoder.desiredseries.desiredtweaks.perception.config.RadiusMap;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
@@ -70,6 +69,8 @@ public class DTOreRenderHandler {
 
     private static final Map<BlockState, List<BlockStateModelPart>> MODEL_PARTS_CACHE = new HashMap<>();
 
+    private static ResourceKey<Level> lastDimension = null;
+
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
@@ -83,10 +84,17 @@ public class DTOreRenderHandler {
         Level level = player.level();
         long tick = level.getGameTime();
 
+        ResourceKey<Level> currentDim = level.dimension();
+        if (lastDimension != currentDim) {
+            SERVICES.clear();
+            lastDimension = currentDim;
+        }
+
         OreHighlightService service = SERVICES.computeIfAbsent(player.getUUID(), k -> new OreHighlightService());
         BlockAccess access = new LevelBlockAccess(level);
 
-        OreHighlightService.ScanResult result = service.get(tick, player.blockPosition(), radius, access, DTClientConfigEvents.ORE_CONFIG);
+        OreHighlightService.ScanResult result = service.get(tick, player.blockPosition(), radius, access,
+                DTClientConfigEvents.ORE_CONFIG);
         if (result.clusters().isEmpty())
             return;
 
@@ -139,10 +147,11 @@ public class DTOreRenderHandler {
                 // continue;
 
                 int goldTint = (texAlpha << 24) | 0xFFD700;
-                Set<BlockPos> clusterBlockSet = new HashSet<>(cluster.blocks());
 
                 for (BlockPos pos : cluster.blocks()) {
                     BlockState state = level.getBlockState(pos);
+
+                    if (state.isAir()) continue;
 
                     List<BlockStateModelPart> parts = MODEL_PARTS_CACHE.computeIfAbsent(state, s -> {
                         List<BlockStateModelPart> list = new ArrayList<>();
@@ -166,8 +175,7 @@ public class DTOreRenderHandler {
                                 (pose, consumer) -> {
                                     for (BlockStateModelPart part : parts) {
                                         for (Direction dir : Direction.values()) {
-                                            // Пропускаем внутренние грани между блоками одного кластера
-                                            if (clusterBlockSet.contains(pos.relative(dir))) {
+                                            if (cluster.blocks().contains(pos.relative(dir))) {
                                                 continue;
                                             }
                                             for (BakedQuad quad : part.getQuads(dir)) {
