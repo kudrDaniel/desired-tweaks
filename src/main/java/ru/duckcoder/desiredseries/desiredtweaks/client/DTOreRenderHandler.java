@@ -11,6 +11,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -25,6 +26,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -48,6 +50,7 @@ public class DTOreRenderHandler {
     private static final Identifier BLOCK_ATLAS = TextureAtlas.LOCATION_BLOCKS;
 
     private static final Map<UUID, OreHighlightService> SERVICES = new HashMap<>();
+    private static ResourceKey<Level> lastDimension = null;
 
     public static final RenderType LINES_NO_DEPTH_TYPE = RenderType.create(
             "lines_no_depth",
@@ -69,7 +72,19 @@ public class DTOreRenderHandler {
 
     private static final Map<BlockState, List<BlockStateModelPart>> MODEL_PARTS_CACHE = new HashMap<>();
 
-    private static ResourceKey<Level> lastDimension = null;
+    private static final List<BlockPos> PENDING_BLOCK_CHECKS = new ArrayList<>();
+
+    @SubscribeEvent
+    public static void onRightClickBlock(
+            net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getLevel().isClientSide())
+            return;
+        BlockPos clicked = event.getPos();
+        PENDING_BLOCK_CHECKS.add(clicked);
+        if (event.getFace() != null) {
+            PENDING_BLOCK_CHECKS.add(clicked.relative(event.getFace()));
+        }
+    }
 
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
@@ -78,26 +93,34 @@ public class DTOreRenderHandler {
         if (player == null || !player.hasEffect(DTEffects.ECHO_LOCATION) || player.hasEffect(DTEffects.DEAFNESS))
             return;
 
-        MobEffectInstance effect = player.getEffect(DTEffects.ECHO_LOCATION);
-        int radius = EchoLocationLevels.radiusFor(effect.getAmplifier(),
-                new RadiusMap(DTServerConfig.RADIUS_LEVEL_1.get(), DTServerConfig.RADIUS_LEVEL_2.get()));
         Level level = player.level();
-        long tick = level.getGameTime();
-
         ResourceKey<Level> currentDim = level.dimension();
         if (lastDimension != currentDim) {
             SERVICES.clear();
             lastDimension = currentDim;
         }
 
+        MobEffectInstance effect = player.getEffect(DTEffects.ECHO_LOCATION);
+        int radius = EchoLocationLevels.radiusFor(effect.getAmplifier(),
+                new RadiusMap(DTServerConfig.RADIUS_LEVEL_1.get(), DTServerConfig.RADIUS_LEVEL_2.get()));
+        long tick = level.getGameTime();
+
         OreHighlightService service = SERVICES.computeIfAbsent(player.getUUID(), k -> new OreHighlightService());
         BlockAccess access = new LevelBlockAccess(level);
+
+        if (!PENDING_BLOCK_CHECKS.isEmpty()) {
+            for (BlockPos checkPos : PENDING_BLOCK_CHECKS) {
+                service.updateBlock(checkPos, access, DTClientConfigEvents.ORE_CONFIG);
+            }
+            PENDING_BLOCK_CHECKS.clear();
+        }
 
         OreHighlightService.ScanResult result = service.get(tick, player.blockPosition(), radius, access,
                 DTClientConfigEvents.ORE_CONFIG);
         if (result.clusters().isEmpty())
             return;
 
+        Frustum frustum = mc.gameRenderer.mainCamera().getCullFrustum();
         Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
         PoseStack poseStack = event.getPoseStack();
         var modelSet = mc.getModelManager().getBlockStateModelSet();
@@ -108,8 +131,29 @@ public class DTOreRenderHandler {
         double phase = (exactTicks % 50.0) / 50.0;
         float pulse = (float) (0.5 - 0.5 * Math.cos(phase * Math.PI * 2.0));
 
+        RenderMode currentMode = DTClientConfig.RENDER_MODE.get();
+        float outlineWidth = DTClientConfig.OUTLINE_WIDTH.get().floatValue();
+        double textureRevealMult = DTClientConfig.TEXTURE_REVEAL_MULT.get();
+        double revealRadius = radius * textureRevealMult;
+
         for (OreCluster cluster : result.clusters()) {
-            Vec3 clusterCenter = Vec3.atCenterOf(cluster.origin()).add(cluster.shape().bounds().getCenter());
+            BlockPos brokenPos = null;
+            for (BlockPos pos : cluster.blocks()) {
+                if (level.isLoaded(pos) && level.getBlockState(pos).isAir()) {
+                    brokenPos = pos;
+                    break;
+                }
+            }
+            if (brokenPos != null) {
+                service.removeBlock(brokenPos);
+                continue;
+            }
+
+            AABB worldBounds = cluster.shape().bounds().move(cluster.origin());
+            if (frustum != null && !frustum.isVisible(worldBounds))
+                continue;
+
+            Vec3 clusterCenter = worldBounds.getCenter();
             double distance = cameraPos.distanceTo(clusterCenter);
 
             double ratio = Math.min(1.0, distance / radius);
@@ -121,10 +165,6 @@ public class DTOreRenderHandler {
                 continue;
 
             int fadedColor = (outlineAlpha << 24) | (cluster.color() & 0xFFFFFF);
-
-            RenderMode currentMode = DTClientConfig.RENDER_MODE.get();
-            float outlineWidth = DTClientConfig.OUTLINE_WIDTH.get().floatValue();
-            double textureRevealMult = DTClientConfig.TEXTURE_REVEAL_MULT.get();
 
             if (currentMode == RenderMode.OUTLINE || currentMode == RenderMode.BOTH) {
                 poseStack.pushPose();
@@ -138,20 +178,20 @@ public class DTOreRenderHandler {
             }
 
             if ((currentMode == RenderMode.TEXTURE || currentMode == RenderMode.BOTH)
-                    && distance < radius * textureRevealMult) {
+                    && distance < revealRadius) {
 
-                double nearFactor = 1.0 - (distance / (radius * textureRevealMult));
+                double nearFactor = 1.0 - (distance / revealRadius);
                 double baseAlpha = 25.0 + 60.0 * pulse;
                 int texAlpha = (int) Math.round(baseAlpha * nearFactor);
-                // if (texAlpha < 4)
-                // continue;
+                if (texAlpha < 4)
+                    continue;
 
                 int goldTint = (texAlpha << 24) | 0xFFD700;
 
                 for (BlockPos pos : cluster.blocks()) {
                     BlockState state = level.getBlockState(pos);
-
-                    if (state.isAir()) continue;
+                    if (state.isAir())
+                        continue;
 
                     List<BlockStateModelPart> parts = MODEL_PARTS_CACHE.computeIfAbsent(state, s -> {
                         List<BlockStateModelPart> list = new ArrayList<>();

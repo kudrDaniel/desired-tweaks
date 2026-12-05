@@ -79,5 +79,20 @@
   "desiredtweaks.configuration.sonic_boom_deafness_duration.tooltip": "Base duration in ticks of Deafness inflicted by the Warden's Sonic Boom attack.",
 
   "desiredtweaks.configuration.edit_ore_rules": "Edit Ore Highlight Rules",
-  "desiredtweaks.configuration.ore_rule_editor.title": "Ore Highlight Rules Editor"
+  "desiredtweaks.configuration.ore_rule_editor.title": "Ore Highlight Rules Editor",
+
+  "desiredtweaks.configuration.ore_rule_editor.root_title": "Ore Rules (Root)",
+  "desiredtweaks.configuration.ore_rule_editor.node_title": "Node: %s",
+  "desiredtweaks.configuration.ore_rule_editor.node_name": "Node Name:",
+  "desiredtweaks.configuration.ore_rule_editor.node_name.hint": "Node Name",
+  "desiredtweaks.configuration.ore_rule_editor.error.empty": "(Empty)",
+  "desiredtweaks.configuration.ore_rule_editor.error.duplicate": "(Duplicate)",
+  "desiredtweaks.configuration.ore_rule_editor.block_ids": "Block IDs:",
+  "desiredtweaks.configuration.ore_rule_editor.block_ids.hint": "IDs (comma separated)",
+  "desiredtweaks.configuration.ore_rule_editor.block_tags": "Block Tags:",
+  "desiredtweaks.configuration.ore_rule_editor.block_tags.hint": "Tags (comma separated)",
+  "desiredtweaks.configuration.ore_rule_editor.color": "Highlight Color:",
+  "desiredtweaks.configuration.ore_rule_editor.color.hint": "Color (#HEX)",
+  "desiredtweaks.configuration.ore_rule_editor.children_header": "--- Children ---",
+  "desiredtweaks.configuration.ore_rule_editor.add_child": "Add Child"
 }

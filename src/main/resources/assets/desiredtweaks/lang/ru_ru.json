@@ -79,5 +79,20 @@
   "desiredtweaks.configuration.sonic_boom_deafness_duration.tooltip": "Базовая длительность в тиках эффекта Глухоты, накладываемого звуковой волной Вардена.",
 
   "desiredtweaks.configuration.edit_ore_rules": "Настроить правила подсветки руд",
-  "desiredtweaks.configuration.ore_rule_editor.title": "Редактор правил подсветки руд"
+  "desiredtweaks.configuration.ore_rule_editor.title": "Редактор правил подсветки руд",
+
+  "desiredtweaks.configuration.ore_rule_editor.root_title": "Правила руд (Корень)",
+  "desiredtweaks.configuration.ore_rule_editor.node_title": "Узел: %s",
+  "desiredtweaks.configuration.ore_rule_editor.node_name": "Имя узла:",
+  "desiredtweaks.configuration.ore_rule_editor.node_name.hint": "Имя узла",
+  "desiredtweaks.configuration.ore_rule_editor.error.empty": "(Пусто)",
+  "desiredtweaks.configuration.ore_rule_editor.error.duplicate": "(Дубликат)",
+  "desiredtweaks.configuration.ore_rule_editor.block_ids": "ID блоков:",
+  "desiredtweaks.configuration.ore_rule_editor.block_ids.hint": "ID блоков (через запятую)",
+  "desiredtweaks.configuration.ore_rule_editor.block_tags": "Теги блоков:",
+  "desiredtweaks.configuration.ore_rule_editor.block_tags.hint": "Теги (через запятую)",
+  "desiredtweaks.configuration.ore_rule_editor.color": "Цвет подсветки:",
+  "desiredtweaks.configuration.ore_rule_editor.color.hint": "Цвет (#HEX)",
+  "desiredtweaks.configuration.ore_rule_editor.children_header": "--- Дочерние узлы ---",
+  "desiredtweaks.configuration.ore_rule_editor.add_child": "Добавить узел"
 }

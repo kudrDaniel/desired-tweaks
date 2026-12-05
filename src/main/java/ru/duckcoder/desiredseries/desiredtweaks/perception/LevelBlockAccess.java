@@ -50,8 +50,7 @@ public final class LevelBlockAccess implements BlockAccess {
     }
 
     @Override
-    public void scanSphere(BlockPos center, int radius, Predicate<BlockSnapshot> filter,
-                           BiConsumer<BlockPos, BlockSnapshot> consumer) {
+    public IncrementalScanner createIncrementalScanner(BlockPos center, int radius, Predicate<BlockSnapshot> filter) {
         int minX = center.getX() - radius;
         int maxX = center.getX() + radius;
         int minY = Math.max(level.getMinY(), center.getY() - radius);
@@ -59,7 +58,9 @@ public final class LevelBlockAccess implements BlockAccess {
         int minZ = center.getZ() - radius;
         int maxZ = center.getZ() + radius;
 
-        if (minY > maxY) return;
+        if (minY > maxY) {
+            return (deadlineNanos, consumer) -> true;
+        }
 
         int minChunkX = SectionPos.blockToSectionCoord(minX);
         int maxChunkX = SectionPos.blockToSectionCoord(maxX);
@@ -72,59 +73,91 @@ public final class LevelBlockAccess implements BlockAccess {
 
         Predicate<BlockState> statePredicate = state -> !state.isAir() && filter.test(getOrCreateSnapshot(state.getBlock()));
 
-        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
-            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                if (!level.hasChunk(cx, cz)) continue;
-                if (!(level.getChunk(cx, cz, ChunkStatus.FULL, false) instanceof LevelChunk chunk)) continue;
+        return new IncrementalScanner() {
+            private int cx = minChunkX;
+            private int cz = minChunkZ;
+            private int secIdx = minSectionIndex;
 
-                LevelChunkSection[] sections = chunk.getSections();
-                int chunkStartX = SectionPos.sectionToBlockCoord(cx);
-                int chunkStartZ = SectionPos.sectionToBlockCoord(cz);
+            @Override
+            public boolean step(long deadlineNanos, BiConsumer<BlockPos, BlockSnapshot> consumer) {
+                while (cx <= maxChunkX) {
+                    while (cz <= maxChunkZ) {
+                        if (!level.hasChunk(cx, cz)
+                                || !(level.getChunk(cx, cz, ChunkStatus.FULL, false) instanceof LevelChunk chunk)) {
+                            cz++;
+                            secIdx = minSectionIndex;
+                            continue;
+                        }
 
-                int localStartX = Math.max(0, minX - chunkStartX);
-                int localEndX = Math.min(15, maxX - chunkStartX);
-                int localStartZ = Math.max(0, minZ - chunkStartZ);
-                int localEndZ = Math.min(15, maxZ - chunkStartZ);
+                        LevelChunkSection[] sections = chunk.getSections();
+                        int chunkStartX = SectionPos.sectionToBlockCoord(cx);
+                        int chunkStartZ = SectionPos.sectionToBlockCoord(cz);
 
-                for (int secIdx = minSectionIndex; secIdx <= maxSectionIndex; secIdx++) {
-                    if (secIdx < 0 || secIdx >= sections.length) continue;
-                    LevelChunkSection section = sections[secIdx];
-                    if (section == null || section.hasOnlyAir()) continue;
+                        int localStartX = Math.max(0, minX - chunkStartX);
+                        int localEndX = Math.min(15, maxX - chunkStartX);
+                        int localStartZ = Math.max(0, minZ - chunkStartZ);
+                        int localEndZ = Math.min(15, maxZ - chunkStartZ);
 
-                    if (!section.maybeHas(statePredicate)) continue;
+                        while (secIdx <= maxSectionIndex) {
+                            if (secIdx >= 0 && secIdx < sections.length) {
+                                LevelChunkSection section = sections[secIdx];
+                                if (section != null && !section.hasOnlyAir() && section.maybeHas(statePredicate)) {
+                                    int sectionStartY = level.getSectionYFromSectionIndex(secIdx) << 4;
+                                    int localStartY = Math.max(0, minY - sectionStartY);
+                                    int localEndY = Math.min(15, maxY - sectionStartY);
 
-                    int sectionStartY = level.getSectionYFromSectionIndex(secIdx) << 4;
-                    int localStartY = Math.max(0, minY - sectionStartY);
-                    int localEndY = Math.min(15, maxY - sectionStartY);
+                                    for (int lx = localStartX; lx <= localEndX; lx++) {
+                                        int worldX = chunkStartX + lx;
+                                        int dx = worldX - center.getX();
+                                        int dxSq = dx * dx;
 
-                    for (int lx = localStartX; lx <= localEndX; lx++) {
-                        int worldX = chunkStartX + lx;
-                        int dx = worldX - center.getX();
-                        int dxSq = dx * dx;
+                                        for (int lz = localStartZ; lz <= localEndZ; lz++) {
+                                            int worldZ = chunkStartZ + lz;
+                                            int dz = worldZ - center.getZ();
+                                            int dxzSq = dxSq + dz * dz;
+                                            if (dxzSq > rSq) continue;
 
-                        for (int lz = localStartZ; lz <= localEndZ; lz++) {
-                            int worldZ = chunkStartZ + lz;
-                            int dz = worldZ - center.getZ();
-                            int dxzSq = dxSq + dz * dz;
-                            if (dxzSq > rSq) continue;
+                                            for (int ly = localStartY; ly <= localEndY; ly++) {
+                                                int worldY = sectionStartY + ly;
+                                                int dy = worldY - center.getY();
+                                                if (dxzSq + dy * dy > rSq) continue;
 
-                            for (int ly = localStartY; ly <= localEndY; ly++) {
-                                int worldY = sectionStartY + ly;
-                                int dy = worldY - center.getY();
-                                if (dxzSq + dy * dy > rSq) continue;
+                                                BlockState state = section.getBlockState(lx, ly, lz);
+                                                if (state.isAir()) continue;
 
-                                BlockState state = section.getBlockState(lx, ly, lz);
-                                if (state.isAir()) continue;
-
-                                BlockSnapshot snapshot = getOrCreateSnapshot(state.getBlock());
-                                if (filter.test(snapshot)) {
-                                    consumer.accept(new BlockPos(worldX, worldY, worldZ), snapshot);
+                                                BlockSnapshot snapshot = getOrCreateSnapshot(state.getBlock());
+                                                if (filter.test(snapshot)) {
+                                                    consumer.accept(new BlockPos(worldX, worldY, worldZ), snapshot);
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
+
+                            secIdx++;
+                            if (System.nanoTime() >= deadlineNanos) {
+                                return false;
+                            }
                         }
+
+                        cz++;
+                        secIdx = minSectionIndex;
                     }
+
+                    cx++;
+                    cz = minChunkZ;
+                    secIdx = minSectionIndex;
                 }
+
+                return true;
             }
-        }
+        };
+    }
+
+    @Override
+    public void scanSphere(BlockPos center, int radius, Predicate<BlockSnapshot> filter,
+                           BiConsumer<BlockPos, BlockSnapshot> consumer) {
+        createIncrementalScanner(center, radius, filter).step(Long.MAX_VALUE, consumer);
     }
 }

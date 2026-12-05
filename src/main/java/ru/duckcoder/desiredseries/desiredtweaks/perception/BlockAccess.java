@@ -9,6 +9,18 @@ import java.util.function.Predicate;
 public interface BlockAccess {
     Optional<BlockSnapshot> sample(BlockPos pos);
 
+    @FunctionalInterface
+    interface IncrementalScanner {
+        boolean step(long deadlineNanos, BiConsumer<BlockPos, BlockSnapshot> consumer);
+    }
+
+    default IncrementalScanner createIncrementalScanner(BlockPos center, int radius, Predicate<BlockSnapshot> filter) {
+        return (deadlineNanos, consumer) -> {
+            scanSphere(center, radius, filter, consumer);
+            return true;
+        };
+    }
+
     default void scanSphere(BlockPos center, int radius, Predicate<BlockSnapshot> filter,
                             BiConsumer<BlockPos, BlockSnapshot> consumer) {
         int rSq = radius * radius;
