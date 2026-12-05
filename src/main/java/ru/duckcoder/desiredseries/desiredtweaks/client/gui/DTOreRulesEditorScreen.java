@@ -80,7 +80,6 @@ public class DTOreRulesEditorScreen extends OptionsSubScreen {
                     if (!newName.equals(currentParentName)) {
                         renameNode(currentParentName, newName);
                         this.currentParentName = newName;
-                        // Заголовок обновится автоматически через getTitle()
                     }
                 });
 
@@ -137,7 +136,8 @@ public class DTOreRulesEditorScreen extends OptionsSubScreen {
 
                 Button delBtn = Button.builder(Component.literal("X"), b -> {
                     removeNodeAndChildren(ruleName);
-                    this.rebuildWidgets();
+                    // ИСПРАВЛЕНИЕ: Вместо rebuildWidgets() пересоздаем экран
+                    minecraft.gui.setScreen(new DTOreRulesEditorScreen(rootParent, workingList, currentParentName, (l) -> this.onSave.run()));
                 }).width(20).build();
 
                 list.addSmall(navBtn, delBtn);
@@ -204,7 +204,8 @@ public class DTOreRulesEditorScreen extends OptionsSubScreen {
             String parentStr = currentParentName != null ? "; parent=" + currentParentName : "";
             String newRule = "name=" + newName + parentStr + "; id=minecraft:stone; color=#FFFFFF";
             workingList.add(newRule);
-            this.rebuildWidgets();
+            // ИСПРАВЛЕНИЕ: Вместо rebuildWidgets() пересоздаем экран
+            minecraft.gui.setScreen(new DTOreRulesEditorScreen(rootParent, workingList, currentParentName, (l) -> this.onSave.run()));
         }).width(100).build());
 
         footer.addChild(Button.builder(CommonComponents.GUI_DONE, b -> {
