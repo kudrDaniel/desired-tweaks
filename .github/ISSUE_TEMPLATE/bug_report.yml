@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a bug or crash in Desired Tweaks
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft & NeoForge Versions
+      placeholder: e.g. MC 26.2, NeoForge 26.2.0.77, Mod 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly and steps to reproduce it.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Crash Report
+      description: Paste a link to mclo.gs or Pastebin with your latest.log or crash report.
+    validations:
+      required: false

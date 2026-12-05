@@ -1,25 +1,15 @@
+# Desired Tweaks
 
-Installation information
-=======
+A balanced, *vanilla-like* Minecraft mod for **NeoForge 26.2** that expands the acoustic and sculk mechanics of the Deep Dark.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+## Features
+* **Echo Location:** Craft *Pulsating Echo Shards* from rare Ancient City Echo Shards and Glowstone Dust to brew potions that reveal nearby ore clusters through walls with smooth sonar pulses and sculk clicks.
+* **Tactical Deafness:** Corrupt Echo Location with a Fermented Spider Eye to brew *Deafness* potions. Inflicts real-time OpenAL low-pass audio filtering, tinnitus ringing, tunnel-vision vignette, and camera sway.
+* **Warden & Mob Counter-Play:** Splash potions of Deafness disrupt the Warden's Sonic Boom charge, clear sound-based anger, and disorient standard mobs.
+* **In-Game Tree Configuration:** Customize ore tags, individual block IDs, HEX colors, radii, and audio/visual thresholds directly in-game.
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+## Download
+* [Modrinth](https://modrinth.com)
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
-
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
-
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+## License
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
