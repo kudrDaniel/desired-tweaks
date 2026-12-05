@@ -30,6 +30,5 @@ public class DTClientConfig {
                         .translation("desiredtweaks.configuration.tinnitus_volume")
                         .defineInRange("tinnitusVolume", 1.0, 0.0, 2.0);
 
-        // ИСПРАВЛЕНИЕ 2: Делаем SPEC публичным
         public static final ModConfigSpec SPEC = BUILDER.build();
 }

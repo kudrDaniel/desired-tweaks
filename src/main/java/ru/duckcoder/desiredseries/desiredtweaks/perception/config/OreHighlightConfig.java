@@ -12,20 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/**
- * Древовидная конфигурация подсветки руд.
- *
- * <p>Формат строки: {@code key=value} пары, разделённые {@code ;}.
- * Допустимые ключи: {@code name} (обязателен), {@code parent}, {@code id},
- * {@code tag} (с префиксом {@code #}), {@code color} (HEX {@code #RRGGBB}).
- *
- * <p>Разрешение цвета: побеждает наиболее специфичное правило
- * ({@code id} > тег с бо́льшим числом сегментов пути > тег с меньшим);
- * при равной специфичности — то, что встречается в конфиге раньше.
- * Недостающие параметры (в частности, цвет) наследуются от родителя по цепочке.
- */
 public final class OreHighlightConfig {
-
     private final List<Rule> rules;
 
     private OreHighlightConfig(List<Rule> rules) {
@@ -171,8 +158,8 @@ public final class OreHighlightConfig {
         String name;
         String parentName;
         Rule parent;
-        Set<Identifier> ids = new HashSet<>();   // Изменено
-        Set<Identifier> tags = new HashSet<>();  // Изменено
+        Set<Identifier> ids = new HashSet<>();
+        Set<Identifier> tags = new HashSet<>();
         Integer color;
 
         boolean matches(Identifier blockId, Predicate<Identifier> tagLookup) {

@@ -6,7 +6,6 @@ import ru.duckcoder.desiredseries.desiredtweaks.perception.config.RadiusMap;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EchoLocationLevelsTest {
-
     @Test
     void amplifierZeroReturnsLevelOneRadius() {
         assertEquals(16, EchoLocationLevels.radiusFor(0, RadiusMap.DEFAULT));

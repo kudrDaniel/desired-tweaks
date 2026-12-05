@@ -10,12 +10,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 
-/**
- * Регистрация предметов. Пока один — пульсирующий осколок эха,
- * который используется как brewing-ингредиент.
- */
 public final class DTItems {
-
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(DesiredTweaks.MOD_ID);
 
     public static final DeferredItem<Item> PULSATING_ECHO_SHARD = ITEMS.registerSimpleItem(

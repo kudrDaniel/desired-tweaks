@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 
 public class DTOreRulesEditorScreen extends OptionsSubScreen {
     private final List<String> workingList;
-    private String currentParentName; // Уже не final
+    private String currentParentName;
     private final Runnable onSave;
     private final Screen rootParent;
 
@@ -45,7 +45,6 @@ public class DTOreRulesEditorScreen extends OptionsSubScreen {
         this.onSave = () -> saveCallback.accept(workingList);
     }
 
-    // ИСПРАВЛЕНИЕ 2: Динамический заголовок
     @Override
     public Component getTitle() {
         return currentParentName == null ? Component.literal("Ore Rules (Root)") : Component.literal("Node: " + currentParentName);
@@ -131,18 +130,16 @@ public class DTOreRulesEditorScreen extends OptionsSubScreen {
 
             if ((currentParentName == null && ruleParent.isEmpty()) || 
                 (currentParentName != null && currentParentName.equals(ruleParent))) {
-                
-                // ИСПРАВЛЕНИЕ 1: Используем addSmall напрямую с виджетами
+
                 Button navBtn = Button.builder(Component.literal(ruleName), b -> {
                     minecraft.gui.setScreen(new DTOreRulesEditorScreen(rootParent, workingList, ruleName, (l) -> this.onSave.run()));
-                }).width(150).build(); // Ровно 150 пикселей
+                }).width(150).build();
 
                 Button delBtn = Button.builder(Component.literal("X"), b -> {
                     removeNodeAndChildren(ruleName);
                     this.rebuildWidgets();
                 }).width(20).build();
 
-                // Левая колонка - кнопка навигации. Правая - удаление.
                 list.addSmall(navBtn, delBtn);
             }
         }

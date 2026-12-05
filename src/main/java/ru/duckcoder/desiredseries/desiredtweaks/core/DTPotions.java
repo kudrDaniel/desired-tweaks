@@ -8,21 +8,13 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 
-/**
- * Регистрация зелий. Шесть вариантов: нормальное / длинное / усиленное —
- * для эхолокации и для глухоты. Brewing-рецепты появятся в следующем
- * коммите вместе с {@code PulsatingEchoShard}.
- *
- * <p>Длительности в тиках (20 тиков = 1 секунда).
- */
 public final class DTPotions {
-
     public static final DeferredRegister<Potion> POTIONS =
             DeferredRegister.create(Registries.POTION, DesiredTweaks.MOD_ID);
 
-    private static final int DURATION_NORMAL = 3 * 60 * 20;   // 3:00
-    private static final int DURATION_LONG   = 8 * 60 * 20;   // 8:00
-    private static final int DURATION_STRONG = 90 * 20;       // 1:30
+    private static final int DURATION_NORMAL = 3 * 60 * 20;
+    private static final int DURATION_LONG   = 8 * 60 * 20;
+    private static final int DURATION_STRONG = 90 * 20;
 
     private static final int AMPLIFIER_I  = 0;
     private static final int AMPLIFIER_II = 1;

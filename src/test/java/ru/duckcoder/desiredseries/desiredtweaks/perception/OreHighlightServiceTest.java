@@ -69,7 +69,6 @@ class OreHighlightServiceTest {
         MapBlockAccess map = new MapBlockAccess();
         BlockPos center = new BlockPos(0, 0, 0);
         map.put(new BlockPos(1, 0, 0), ore(DIAMOND_ORE));
-        // позиция (2,0,0) в Map отсутствует -> sample() == Optional.empty() -> пропускается
 
         ScanResult result =
                 OreHighlightService.scan(center, 4, map, CONFIG);
@@ -82,8 +81,8 @@ class OreHighlightServiceTest {
     void excludesBlocksOutsideRadius() {
         MapBlockAccess map = new MapBlockAccess();
         BlockPos center = new BlockPos(0, 0, 0);
-        map.put(new BlockPos(3, 0, 0), ore(DIAMOND_ORE));   // внутри радиуса 4
-        map.put(new BlockPos(10, 0, 0), ore(DIAMOND_ORE));  // за пределами куба [-4,4]^3
+        map.put(new BlockPos(3, 0, 0), ore(DIAMOND_ORE));
+        map.put(new BlockPos(10, 0, 0), ore(DIAMOND_ORE));
 
         ScanResult result =
                 OreHighlightService.scan(center, 4, map, CONFIG);
@@ -133,8 +132,6 @@ class OreHighlightServiceTest {
 
         assertTrue(counting.calls > firstCalls, "cache should invalidate on large drift");
     }
-
-    // ---------- тестовые реализации BlockAccess ----------
 
     static final class MapBlockAccess implements BlockAccess {
         private final Map<BlockPos, BlockSnapshot> data = new HashMap<>();

@@ -33,7 +33,6 @@ public class DTAudioHandler {
             return;
         }
 
-        // Ставим звон на паузу, если открыто меню паузы в одиночной игре
         if (mc.isPaused()) {
             TinnitusGenerator.pause();
             return;
@@ -41,7 +40,6 @@ public class DTAudioHandler {
             TinnitusGenerator.resume();
         }
 
-        // 1. ОБНОВЛЕНИЕ LOW-PASS ФИЛЬТРА И ЗВОНА ПРИ ГЛУХОТЕ
         DeafnessFilterService.updateAllChannels();
 
         MobEffectInstance deafEffect = player.getEffect(DTEffects.DEAFNESS);
@@ -64,10 +62,8 @@ public class DTAudioHandler {
             wasDeaf = false;
         }
 
-        // 2. ЩЕЛЧКИ ЭХОЛОКАЦИИ В ТАКТ ПУЛЬСАЦИИ (каждые 50 тиков = 2.5 сек)
         if (player.hasEffect(DTEffects.ECHO_LOCATION) && !player.hasEffect(DTEffects.DEAFNESS)) {
             long gameTime = player.level().getGameTime();
-            // Срабатывает на пике косинусоиды (exactTicks % 50 == 25)
             if (gameTime % 50 == 25) {
                 mc.getSoundManager().play(
                         SimpleSoundInstance.forUI(SoundEvents.SCULK_CLICKING, 2.65f, 0.18f));

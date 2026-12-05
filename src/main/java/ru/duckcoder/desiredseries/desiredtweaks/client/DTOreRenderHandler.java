@@ -97,9 +97,7 @@ public class DTOreRenderHandler {
         float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float exactTicks = level.getGameTime() + partialTick;
 
-        // Период пульсации: 50 тиков (ровно 2.5 секунды при 20 TPS)
         double phase = (exactTicks % 50.0) / 50.0;
-        // Гладкая косинусоида от 0.0 до 1.0 без резких переломов
         float pulse = (float) (0.5 - 0.5 * Math.cos(phase * Math.PI * 2.0));
 
         for (OreCluster cluster : result.clusters()) {
@@ -107,7 +105,6 @@ public class DTOreRenderHandler {
             double distance = cameraPos.distanceTo(clusterCenter);
 
             double ratio = Math.min(1.0, distance / radius);
-            // Кубическое затухание делает дальние жилы легкими и не перегружает экран
             double falloff = Math.pow(1.0 - ratio, 2.5);
 
             double outlinePulse = 0.85 + 0.15 * pulse;
@@ -121,7 +118,6 @@ public class DTOreRenderHandler {
             float outlineWidth = DTClientConfig.OUTLINE_WIDTH.get().floatValue();
             double textureRevealMult = DTClientConfig.TEXTURE_REVEAL_MULT.get();
 
-            // --- 1. РЕНДЕР OUTLINE ---
             if (currentMode == RenderMode.OUTLINE || currentMode == RenderMode.BOTH) {
                 poseStack.pushPose();
                 poseStack.translate(
@@ -133,12 +129,10 @@ public class DTOreRenderHandler {
                 poseStack.popPose();
             }
 
-            // --- 2. РЕНДЕР ТЕКСТУР (только вблизи для сохранения чувства глубины) ---
             if ((currentMode == RenderMode.TEXTURE || currentMode == RenderMode.BOTH)
                     && distance < radius * textureRevealMult) {
 
                 double nearFactor = 1.0 - (distance / (radius * textureRevealMult));
-                // Базовая прозрачность не падает в ноль, поэтому текстура не «моргает»
                 double baseAlpha = 25.0 + 60.0 * pulse;
                 int texAlpha = (int) Math.round(baseAlpha * nearFactor);
                 // if (texAlpha < 4)

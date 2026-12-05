@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Set;
 
 public class DTCustomConfigurationSectionScreen extends ConfigurationSectionScreen {
-
     public DTCustomConfigurationSectionScreen(Screen parent, ModConfig.Type type, ModConfig modConfig, Component title) {
         super(parent, type, modConfig, title);
     }
@@ -28,7 +27,6 @@ public class DTCustomConfigurationSectionScreen extends ConfigurationSectionScre
     @Nullable
     protected <T> Element createList(final String key, final ModConfigSpec.ListValueSpec spec, final ModConfigSpec.ConfigValue<List<T>> list) {
         if (key.equals("oreHighlightTree")) {
-            // Кастуем к нужному типу, так как мы точно знаем, что это список строк
             @SuppressWarnings("unchecked")
             ModConfigSpec.ConfigValue<List<? extends String>> stringList = (ModConfigSpec.ConfigValue<List<? extends String>>) (Object) list;
             

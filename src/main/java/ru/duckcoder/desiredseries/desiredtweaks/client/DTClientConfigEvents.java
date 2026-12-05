@@ -33,7 +33,6 @@ public class DTClientConfigEvents {
             ORE_CONFIG = OreHighlightConfig.parse(DTServerConfig.ORE_RULES.get());
         } catch (Exception e) {
             DesiredTweaks.LOGGER.error("Failed to parse OreHighlightConfig! Please check your config file for syntax errors.", e);
-            // Если конфиг сломан, оставляем предыдущий рабочий ORE_CONFIG, чтобы игра не упала
         }
     }
 }

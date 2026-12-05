@@ -16,7 +16,6 @@ import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
 public class DTClientSetup {
-
     public static final RenderPipeline LINES_NO_DEPTH = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(DesiredTweaks.MOD_ID, "pipeline/lines_no_depth"))
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))

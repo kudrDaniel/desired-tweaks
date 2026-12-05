@@ -6,7 +6,6 @@ import org.lwjgl.system.MemoryUtil;
 import java.nio.ShortBuffer;
 
 public final class TinnitusGenerator {
-
     private static int bufferId = -1;
     private static int sourceId = -1;
 
@@ -19,7 +18,6 @@ public final class TinnitusGenerator {
 
         ShortBuffer pcm = MemoryUtil.memAllocShort(totalSamples);
         try {
-            // Две близкие частоты (3800 Гц и 3802.5 Гц) создают живое «плывущий» биение в ушах
             double freq1 = 7800.0;
             double freq2 = 7802.5;
 
@@ -27,7 +25,6 @@ public final class TinnitusGenerator {
                 double t = (double) i / sampleRate;
                 double progress = (double) i / totalSamples;
 
-                // Мягкое нарастание за 50 мс (без щелчка) и плавное затухание к 5-й секунде
                 double attack = Math.min(1.0, t / 0.05);
                 double decay = Math.pow(1.0 - progress, 1.8);
                 double envelope = attack * decay;

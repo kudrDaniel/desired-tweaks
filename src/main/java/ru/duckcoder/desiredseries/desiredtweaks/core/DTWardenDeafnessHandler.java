@@ -18,24 +18,17 @@ import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID)
 public class DTWardenDeafnessHandler {
-
-    // Дистанция, на которой оглушенный Варден всё еще может почувствовать игрока вплотную
     private static final double CLOSE_CONTACT_RANGE_SQR = 3.5 * 3.5;
 
-    /**
-     * 1. Мгновенная реакция на попадание зелья глухоты в Вардена (срыв атаки и дезориентация).
-     */
     @SubscribeEvent
     public static void onEffectAdded(MobEffectEvent.Added event) {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof Warden warden)) return;
         if (!event.getEffectInstance().is(DTEffects.DEAFNESS)) return;
 
-        // Сбрасываем текущую цель и память о звуках / зарядке Sonic Boom
         disorientWarden(warden);
 
         if (warden.level() instanceof ServerLevel serverLevel) {
-            // Визуальный и звуковой отклик, что Варден оглушен
             serverLevel.sendParticles(
                     ParticleTypes.SCULK_CHARGE_POP,
                     warden.getX(), warden.getEyeY(), warden.getZ(),
@@ -44,14 +37,11 @@ public class DTWardenDeafnessHandler {
             serverLevel.playSound(
                     null, warden.blockPosition(),
                     SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.HOSTILE,
-                    1.5f, 0.5f // Заниженный тон создает ощущение «заглохших» сенсоров
+                    1.5f, 0.5f
             );
         }
     }
 
-    /**
-     * 2. Поддержание состояния глухоты каждый тик: подавление слуховой ярости и блокировка Sonic Boom.
-     */
     @SubscribeEvent
     public static void onWardenTick(EntityTickEvent.Post event) {
         if (event.getEntity().level().isClientSide()) return;
@@ -59,13 +49,10 @@ public class DTWardenDeafnessHandler {
         if (!warden.hasEffect(DTEffects.DEAFNESS)) return;
 
         Brain<Warden> brain = warden.getBrain();
-        // Стираем только задержку активного выстрела (срываем зарядку),
-        // а кулдаун наоборот УДЕРЖИВАЕМ активным, чтобы он не мог начать новую атаку
         brain.eraseMemory(MemoryModuleType.SONIC_BOOM_SOUND_DELAY);
         brain.setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_COOLDOWN, Unit.INSTANCE, 40L);
         brain.eraseMemory(MemoryModuleType.DISTURBANCE_LOCATION);
 
-        // Раз в 5 тиков сбрасываем ярость к игрокам, которые не подошли вплотную
         if (warden.tickCount % 5 == 0 && warden.level() instanceof ServerLevel serverLevel) {
             for (Player player : serverLevel.players()) {
                 if (player.distanceToSqr(warden) > CLOSE_CONTACT_RANGE_SQR) {
@@ -88,10 +75,6 @@ public class DTWardenDeafnessHandler {
         }
     }
 
-
-    /**
-     * 3. Не даем оглушенному Вардену брать в таргет цели на дистанции (по звуку).
-     */
     @SubscribeEvent
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         if (event.getEntity().level().isClientSide()) return;

@@ -15,10 +15,8 @@ import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
 public class DTDeafnessVisualHandler {
-
     private static final Identifier VIGNETTE = Identifier.withDefaultNamespace("textures/misc/vignette.png");
 
-    // 1. ВИНЬЕТКА ПОВЕРХ ВСЕГО GUI
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -31,7 +29,6 @@ public class DTDeafnessVisualHandler {
         int amp = effect.getAmplifier();
         int duration = effect.getDuration();
 
-        // Плавное исчезновение виньетки в последние 2 секунды (40 тиков)
         float fadeOut = Math.min(1.0f, duration / 40.0f);
         float configStrength = DTClientConfig.VIGNETTE_STRENGTH.get().floatValue();
         float baseStrength = Mth.clamp((amp > 0 ? 0.95f : 0.65f) * fadeOut * configStrength, 0.0f, 1.0f);
@@ -50,13 +47,11 @@ public class DTDeafnessVisualHandler {
 
         event.getGuiGraphics().blit(RenderPipelines.VIGNETTE, VIGNETTE, 0, 0, 0, 0, width, height, width, height, color);
 
-        // На II уровне глухоты (amp > 0) накладываем второй слой для эффекта туннельного зрения
         if (amp > 0) {
             event.getGuiGraphics().blit(RenderPipelines.VIGNETTE, VIGNETTE, 0, 0, 0, 0, width, height, width, height, color);
         }
     }
 
-    // 2. КОНТУЗИОННОЕ ПОКАЧИВАНИЕ КАМЕРЫ
     @SubscribeEvent
     public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
@@ -66,7 +61,6 @@ public class DTDeafnessVisualHandler {
         MobEffectInstance effect = player.getEffect(DTEffects.DEAFNESS);
         if (effect == null) return;
 
-        // Учитываем настройку "Искажение экрана" (Accessibility -> Distortion Effects)
         float distortionScale = mc.options.screenEffectScale().get().floatValue();
         if (distortionScale <= 0.0f) return;
 
@@ -78,7 +72,6 @@ public class DTDeafnessVisualHandler {
 
         double time = (player.level().getGameTime() + event.getPartialTick()) * 0.05;
 
-        // Две некратные частоты создают естественное «плывущее» покачивание без зацикливания
         float rollOffset = (float) (Math.sin(time * 1.7) * 2.2 + Math.cos(time * 0.9) * 1.1) * baseStrength;
         float pitchOffset = (float) (Math.sin(time * 2.3) * 1.2) * baseStrength;
         float yawOffset = (float) (Math.cos(time * 1.5) * 1.4) * baseStrength;

@@ -10,7 +10,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OreHighlightConfigTest {
-
     private static final Identifier DIAMOND_ORE = Identifier.parse("minecraft:diamond_ore");
     private static final Identifier IRON_ORE    = Identifier.parse("minecraft:iron_ore");
     private static final Identifier OAK_LOG     = Identifier.parse("minecraft:oak_log");

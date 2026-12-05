@@ -10,7 +10,6 @@ import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTServerConfig;
 
 public final class DeafnessFilterService {
-
     private static int filterId = -1;
     private static int lastAmplifier = -1;
     private static boolean wasActive = false;

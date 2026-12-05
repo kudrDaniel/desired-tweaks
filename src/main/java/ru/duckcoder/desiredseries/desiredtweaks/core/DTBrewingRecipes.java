@@ -5,12 +5,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 
 /**
- * Brewing-рецепты (в 26.2 — только кодом, datagen нет).
+ * Brewing-рецепты.
  *
  * <p>Схема:
  * <ul>
- *   <li>{@code awkward + pulsating_echo_shard → echo_location} (start mix;
- *       заодно регистрирует {@code water + pulsating_echo_shard → mundane});</li>
+ *   <li>{@code awkward + pulsating_echo_shard → echo_location};</li>
  *   <li>{@code echo_location + redstone → long_echo_location};</li>
  *   <li>{@code echo_location + glowstone → strong_echo_location};</li>
  *   <li>{@code echo_location + fermented_spider_eye → deafness};</li>
@@ -19,7 +18,6 @@ import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
  * </ul>
  */
 public final class DTBrewingRecipes {
-
     private DTBrewingRecipes() {}
 
     @SubscribeEvent

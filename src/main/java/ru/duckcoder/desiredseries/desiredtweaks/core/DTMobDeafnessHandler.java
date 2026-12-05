@@ -20,14 +20,8 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID)
 public class DTMobDeafnessHandler {
-
-    // Хранит игровой тик, до которого моб находится в фазе активной дезориентации
     private static final Map<UUID, Long> STUN_UNTIL_TICK = new HashMap<>();
 
-    /**
-     * 1. Срабатывает при наложении эффекта глухоты на обычного моба.
-     * Если эффект уже был активен (oldEffect != null), повторная дезориентация не запускается.
-     */
     @SubscribeEvent
     public static void onEffectAdded(MobEffectEvent.Added event) {
         if (event.getEntity().level().isClientSide()) return;
@@ -35,17 +29,14 @@ public class DTMobDeafnessHandler {
         if (mob instanceof Warden) return; // Варден обрабатывается отдельно в DPWardenDeafnessHandler
         if (!event.getEffectInstance().getEffect().is(DTEffects.DEAFNESS.getKey())) return;
 
-        // Защита от повторного оглушения, если эффект уже висел на мобе
         if (event.getOldEffectInstance() != null) {
             return;
         }
 
-        // Сбрасываем цель и прерываем текущее движение
         mob.setTarget(null);
         mob.getNavigation().stop();
         mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
 
-        // 5 секунд (100 тиков) для II уровня глухоты, 3 секунды (60 тиков) для I уровня
         long stunDuration = event.getEffectInstance().getAmplifier() > 0 
             ? DTServerConfig.DEAFNESS_STUN_TICKS_II.get() 
             : DTServerConfig.DEAFNESS_STUN_TICKS_I.get();
@@ -60,9 +51,6 @@ public class DTMobDeafnessHandler {
         }
     }
 
-    /**
-     * 2. Очистка таймера при принудительном снятии эффекта (например, ведром молока).
-     */
     @SubscribeEvent
     public static void onEffectRemoved(MobEffectEvent.Remove event) {
         if (event.getEffect().is(DTEffects.DEAFNESS.getKey())) {
@@ -70,9 +58,6 @@ public class DTMobDeafnessHandler {
         }
     }
 
-    /**
-     * 3. Очистка таймера при естественном окончании эффекта.
-     */
     @SubscribeEvent
     public static void onEffectExpired(MobEffectEvent.Expired event) {
         if (event.getEffectInstance() != null
@@ -81,9 +66,6 @@ public class DTMobDeafnessHandler {
         }
     }
 
-    /**
-     * 4. Очистка памяти, если моб умер или выгрузился из мира во время оглушения.
-     */
     @SubscribeEvent
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         if (!event.getLevel().isClientSide()) {
@@ -91,10 +73,6 @@ public class DTMobDeafnessHandler {
         }
     }
 
-    /**
-     * 5. Поведение моба в фазе активной дезориентации: стоит на месте, растерянно крутит головой
-     * и пускает легкий дымок. Когда таймер истекает, моб приходит в себя, даже если сам эффект зелья еще висит.
-     */
     @SubscribeEvent
     public static void onMobTick(EntityTickEvent.Post event) {
         if (event.getEntity().level().isClientSide()) return;
@@ -124,9 +102,6 @@ public class DTMobDeafnessHandler {
         }
     }
 
-    /**
-     * 6. Пока длится фаза дезориентации, моб не может взять в таргет цель дальше 4 блоков.
-     */
     @SubscribeEvent
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         if (event.getEntity().level().isClientSide()) return;

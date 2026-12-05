@@ -6,7 +6,6 @@ import java.util.List;
 public class DTServerConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    // --- ЭХОЛОКАЦИЯ ---
     public static final ModConfigSpec.IntValue RADIUS_LEVEL_1 = BUILDER
             .comment("Radius for Echo Location I (in blocks)")
             .translation("desiredtweaks.configuration.radius_level_1")
@@ -37,7 +36,6 @@ public class DTServerConfig {
             () -> "name=example; parent=ores; id=minecraft:stone; color=#FFFFFF",
             o -> o instanceof String);
 
-    // --- АУДИО / ГЛУХОТА ---
     public static final ModConfigSpec.DoubleValue DEAFNESS_FILTER_I = BUILDER
             .comment("Low-pass filter intensity for Deafness I (0.0 = mute all highs, 1.0 = no filter)")
             .translation("desiredtweaks.configuration.deafness_filter_1")
@@ -63,6 +61,5 @@ public class DTServerConfig {
             .translation("desiredtweaks.configuration.sonic_boom_deafness_duration")
             .defineInRange("sonicBoomDeafnessDuration", 200, 0, 1200);
 
-    // ИСПРАВЛЕНИЕ 1: Делаем SPEC публичным
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

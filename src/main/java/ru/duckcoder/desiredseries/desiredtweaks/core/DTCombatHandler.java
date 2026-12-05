@@ -13,7 +13,6 @@ import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID)
 public class DTCombatHandler {
-
     @SubscribeEvent
     public static void onLivingDamagePost(LivingDamageEvent.Post event) {
         LivingEntity entity = event.getEntity();
@@ -22,22 +21,20 @@ public class DTCombatHandler {
         DamageSource source = event.getSource();
         float damage = event.getInflictedDamage();
 
-        // 1. ЗВУКОВАЯ ВОЛНА ВАРДЕНА (Sonic Boom)
         if (source.is(DamageTypes.SONIC_BOOM)) {
             int baseDuration = DTServerConfig.SONIC_BOOM_DEAFNESS_DURATION.get();
             int duration = entity.hasEffect(DTEffects.ECHO_LOCATION) ? (int)(baseDuration * 1.5) : baseDuration;
-            int amplifier = 1; // II уровень глухоты (автоматически собьет Эхолокацию в DPEffectInteractionHandler)
+            int amplifier = 1;
 
             applyOrExtendDeafness(entity, duration, amplifier);
             return;
         }
 
-        // 2. БЛИЗКИЕ ВЗРЫВЫ (действуют на игроков и на всех мобов)
         if (source.is(DamageTypeTags.IS_EXPLOSION) && damage >= 4.0f) {
             int amplifier = damage >= 14.0f ? 1 : 0;
 
             float factor = Mth.clamp((damage - 4.0f) / 14.0f, 0.0f, 1.0f);
-            int duration = Mth.lerpInt(factor, 100, 200); // 5..10 секунд
+            int duration = Mth.lerpInt(factor, 100, 200);
 
             if (amplifier > 0 && entity.hasEffect(DTEffects.ECHO_LOCATION)) {
                 duration += 60;
@@ -47,9 +44,6 @@ public class DTCombatHandler {
         }
     }
 
-    /**
-     * Накладывает глухоту на любую живую сущность, не перебивая более сильный или долгий эффект.
-     */
     private static void applyOrExtendDeafness(LivingEntity entity, int duration, int amplifier) {
         MobEffectInstance current = entity.getEffect(DTEffects.DEAFNESS);
         if (current != null) {

@@ -11,19 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Реализация {@link BlockAccess} поверх {@link Level}.
- *
- * <p>Глазурь над ванильным API: registry-id блока + полный набор его тегов.
- * Никакой логики поиска/фильтрации здесь нет — она уже покрыта тестами
- * в {@link OreHighlightService}.
- *
- * <p>{@code Optional.empty()} возвращается для незагруженных чанков и для
- * блоков, отсутствующих в {@link BuiltInRegistries#BLOCK} (последнее —
- * теоретически невозможно для блока из мира, но defensive-проверка стоит одну строку).
- */
 public final class LevelBlockAccess implements BlockAccess {
-
     private final Level level;
 
     public LevelBlockAccess(Level level) {
@@ -40,7 +28,6 @@ public final class LevelBlockAccess implements BlockAccess {
         if (id == null) {
             return Optional.empty();
         }
-        // В 26.2 Holder.tags() возвращает Stream<TagKey<Block>> — .stream() не нужен.
         Holder<Block> holder = BuiltInRegistries.BLOCK.wrapAsHolder(block);
         Set<Identifier> tags = holder.tags()
                 .map(tag -> tag.location())

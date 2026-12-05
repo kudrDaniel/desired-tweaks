@@ -17,7 +17,6 @@ import ru.duckcoder.desiredseries.desiredtweaks.core.DTServerConfig;
 
 @Mod(DesiredTweaks.MOD_ID)
 public class DesiredTweaks {
-
     public static final String MOD_ID = "desiredtweaks";
     public static final Logger LOGGER = LogUtils.getLogger();
 
