@@ -30,9 +30,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
+import ru.duckcoder.desiredseries.desiredtweaks.compat.IrisCompat;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTServerConfig;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.*;
@@ -136,6 +138,8 @@ public class DTOreRenderHandler {
         double textureRevealMult = DTClientConfig.TEXTURE_REVEAL_MULT.get();
         double revealRadius = radius * textureRevealMult;
 
+        boolean shaderPackActive = ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse();
+
         for (OreCluster cluster : result.clusters()) {
             BlockPos brokenPos = null;
             for (BlockPos pos : cluster.blocks()) {
@@ -177,7 +181,8 @@ public class DTOreRenderHandler {
                 poseStack.popPose();
             }
 
-            if ((currentMode == RenderMode.TEXTURE || currentMode == RenderMode.BOTH)
+            if (!shaderPackActive &&
+                    (currentMode == RenderMode.TEXTURE || currentMode == RenderMode.BOTH)
                     && distance < revealRadius) {
 
                 double nearFactor = 1.0 - (distance / revealRadius);

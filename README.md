@@ -8,8 +8,8 @@ A balanced, *vanilla-like* Minecraft mod for **NeoForge 26.2** that expands the 
 * **Warden & Mob Counter-Play:** Splash potions of Deafness disrupt the Warden's Sonic Boom charge, clear sound-based anger, and disorient standard mobs.
 * **In-Game Tree Configuration:** Customize ore tags, individual block IDs, HEX colors, radii, and audio/visual thresholds directly in-game.
 
-## Known Limitations
-* Temporary **not working with Iris**, because used custom RenderPipeline.
+## Known Issues & Mod Compatibility
+* **Iris Shaders:** Basic compatibility is supported out of the box—ore outlines (`OUTLINE` mode) render properly through walls with active shader packs. Close-range translucent block textures (`TEXTURE` / `BOTH` modes) may not display consistently across different shader packs due to custom shader lighting pipelines.
 
 ## Download
 * [Modrinth](https://modrinth.com/mod/desired-tweaks)

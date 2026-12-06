@@ -6,6 +6,8 @@ import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 
+import net.neoforged.fml.ModList;
+
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -13,6 +15,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
+import ru.duckcoder.desiredseries.desiredtweaks.compat.IrisCompat;
 
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
 public class DTClientSetup {
@@ -31,5 +34,9 @@ public class DTClientSetup {
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(LINES_NO_DEPTH);
         event.registerPipeline(BLOCK_XRAY);
+        
+        if (ModList.get().isLoaded("iris")) {
+            IrisCompat.registerPipelines();
+        }
     }
 }
