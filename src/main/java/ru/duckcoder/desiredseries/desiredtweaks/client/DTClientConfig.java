@@ -30,5 +30,10 @@ public class DTClientConfig {
                         .translation("desiredtweaks.configuration.tinnitus_volume")
                         .defineInRange("tinnitusVolume", 1.0, 0.0, 2.0);
 
+        public static final ModConfigSpec.DoubleValue DANGER_PARTICLE_DENSITY = BUILDER
+                        .comment("Particle density multiplier for Danger Sense clouds (0.2 to 2.0)")
+                        .translation("desiredtweaks.configuration.danger_particle_density")
+                        .defineInRange("dangerParticleDensity", 1.0, 0.2, 2.0);
+
         public static final ModConfigSpec SPEC = BUILDER.build();
 }

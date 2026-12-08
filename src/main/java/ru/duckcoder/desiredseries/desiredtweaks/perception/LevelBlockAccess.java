@@ -7,6 +7,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -36,7 +38,7 @@ public final class LevelBlockAccess implements BlockAccess {
             Set<Identifier> tags = holder.tags()
                     .map(tag -> tag.location())
                     .collect(Collectors.toUnmodifiableSet());
-            return new BlockSnapshot(id, tags);
+            return new BlockSnapshot(id, tags, b instanceof FallingBlock);
         });
     }
 
@@ -167,5 +169,15 @@ public final class LevelBlockAccess implements BlockAccess {
     public void scanSphere(BlockPos center, int radius, Predicate<BlockSnapshot> filter,
             BiConsumer<BlockPos, BlockSnapshot> consumer) {
         createIncrementalScanner(center, radius, filter).step(Long.MAX_VALUE, consumer);
+    }
+
+    @Override
+    public boolean isUnsupportedBelow(BlockPos pos) {
+        BlockPos below = pos.below();
+        if (!level.isLoaded(below)) {
+            return false;
+        }
+        BlockState belowState = level.getBlockState(below);
+        return belowState.canBeReplaced() || belowState.is(Blocks.POWDER_SNOW);
     }
 }

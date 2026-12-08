@@ -113,5 +113,20 @@
 
   "item.minecraft.tipped_arrow.effect.danger_sense": "Стрела чувства опасности",
   "item.minecraft.tipped_arrow.effect.long_danger_sense": "Стрела чувства опасности",
-  "item.minecraft.tipped_arrow.effect.strong_danger_sense": "Стрела чувства опасности"
+  "item.minecraft.tipped_arrow.effect.strong_danger_sense": "Стрела чувства опасности",
+
+    "desiredtweaks.configuration.danger_sense_radius_1": "Радиус Чувства опасности I",
+  "desiredtweaks.configuration.danger_sense_radius_1.tooltip": "Радиус обнаружения угроз в прямой видимости (в блоках) для Чувства опасности I.",
+
+  "desiredtweaks.configuration.danger_sense_radius_2": "Радиус Чувства опасности II",
+  "desiredtweaks.configuration.danger_sense_radius_2.tooltip": "Радиус обнаружения угроз в прямой видимости (в блоках) для Чувства опасности II.",
+
+  "desiredtweaks.configuration.danger_sense_wall_radius": "Радиус чутья сквозь стены",
+  "desiredtweaks.configuration.danger_sense_wall_radius.tooltip": "Ближний радиус в блоках, в пределах которого скрытые угрозы ощущаются сквозь стены.",
+
+  "desiredtweaks.configuration.danger_sense_blocks": "Список опасных блоков",
+  "desiredtweaks.configuration.danger_sense_blocks.tooltip": "Список ID блоков или #тегов для Чувства опасности (руды автоматически игнорируются).",
+
+  "desiredtweaks.configuration.danger_particle_density": "Плотность облака опасности",
+  "desiredtweaks.configuration.danger_particle_density.tooltip": "Множитель количества частиц в облаке при действии Чувства опасности."
 }
