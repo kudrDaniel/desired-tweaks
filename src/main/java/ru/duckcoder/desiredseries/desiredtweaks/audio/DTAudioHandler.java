@@ -9,6 +9,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.lifecycle.ClientStoppedEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
@@ -46,12 +47,22 @@ public class DTAudioHandler {
 
         if (deafEffect != null) {
             int currentDuration = deafEffect.getDuration();
-            if (!wasDeaf || currentDuration > lastDeafDuration + 5) {
+            float configMultiplier = DTClientConfig.TINNITUS_VOLUME.get().floatValue();
+
+            if (configMultiplier > 0.0f) {
                 float masterVol = mc.options.getSoundSourceVolume(SoundSource.MASTER);
                 float baseIntensity = deafEffect.getAmplifier() > 0 ? 0.55f : 0.35f;
-                float configMultiplier = DTClientConfig.TINNITUS_VOLUME.get().floatValue();
-                TinnitusGenerator.play((masterVol * 0.5f) * baseIntensity * configMultiplier);
+                float targetVolume = (masterVol * 0.5f) * baseIntensity * configMultiplier;
+
+                if (!wasDeaf || currentDuration > lastDeafDuration + 5) {
+                    TinnitusGenerator.play(targetVolume);
+                } else {
+                    TinnitusGenerator.setVolume(targetVolume);
+                }
+            } else if (wasDeaf) {
+                TinnitusGenerator.stop();
             }
+
             lastDeafDuration = currentDuration;
             wasDeaf = true;
         } else {
@@ -62,7 +73,7 @@ public class DTAudioHandler {
             wasDeaf = false;
         }
 
-        if (player.hasEffect(DTEffects.ECHO_LOCATION) && !player.hasEffect(DTEffects.DEAFNESS)) {
+        if (deafEffect == null && player.hasEffect(DTEffects.ECHO_LOCATION)) {
             long gameTime = player.level().getGameTime();
             if (gameTime % 50 == 25) {
                 mc.getSoundManager().play(
@@ -85,6 +96,14 @@ public class DTAudioHandler {
     public static void onSoundEngineLoad(SoundEngineLoadEvent event) {
         DeafnessFilterService.onSoundEngineReload();
         TinnitusGenerator.onSoundEngineReload();
+        wasDeaf = false;
+        lastDeafDuration = 0;
+    }
+
+    @SubscribeEvent
+    public static void onClientStopped(ClientStoppedEvent event) {
+        DeafnessFilterService.cleanup();
+        TinnitusGenerator.cleanup();
         wasDeaf = false;
         lastDeafDuration = 0;
     }
