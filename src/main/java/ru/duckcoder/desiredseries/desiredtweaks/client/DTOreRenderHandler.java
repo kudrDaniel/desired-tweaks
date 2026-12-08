@@ -33,6 +33,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 import ru.duckcoder.desiredseries.desiredtweaks.compat.IrisCompat;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
@@ -50,6 +51,7 @@ import java.util.UUID;
 public class DTOreRenderHandler {
     @SuppressWarnings("deprecation")
     private static final Identifier BLOCK_ATLAS = TextureAtlas.LOCATION_BLOCKS;
+    private static final boolean IRIS_LOADED = ModList.get().isLoaded("iris");
 
     private static final Map<UUID, OreHighlightService> SERVICES = new HashMap<>();
     private static ResourceKey<Level> lastDimension = null;
@@ -73,14 +75,21 @@ public class DTOreRenderHandler {
                     .createRenderSetup());
 
     private static final Map<BlockState, List<BlockStateModelPart>> MODEL_PARTS_CACHE = new HashMap<>();
-
     private static final List<BlockPos> PENDING_BLOCK_CHECKS = new ArrayList<>();
 
+    public static void clearModelCache() {
+        MODEL_PARTS_CACHE.clear();
+    }
+
     @SubscribeEvent
-    public static void onRightClickBlock(
-            net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!event.getLevel().isClientSide())
             return;
+
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !player.hasEffect(DTEffects.ECHO_LOCATION))
+            return;
+
         BlockPos clicked = event.getPos();
         PENDING_BLOCK_CHECKS.add(clicked);
         if (event.getFace() != null) {
@@ -92,17 +101,26 @@ public class DTOreRenderHandler {
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || !player.hasEffect(DTEffects.ECHO_LOCATION) || player.hasEffect(DTEffects.DEAFNESS))
+        if (player == null) {
+            PENDING_BLOCK_CHECKS.clear();
             return;
+        }
+
+        MobEffectInstance effect = player.getEffect(DTEffects.ECHO_LOCATION);
+        if (effect == null || player.hasEffect(DTEffects.DEAFNESS)) {
+            PENDING_BLOCK_CHECKS.clear();
+            return;
+        }
 
         Level level = player.level();
         ResourceKey<Level> currentDim = level.dimension();
         if (lastDimension != currentDim) {
             SERVICES.clear();
+            PENDING_BLOCK_CHECKS.clear();
+            MODEL_PARTS_CACHE.clear();
             lastDimension = currentDim;
         }
 
-        MobEffectInstance effect = player.getEffect(DTEffects.ECHO_LOCATION);
         int radius = EchoLocationLevels.radiusFor(effect.getAmplifier(),
                 new RadiusMap(DTServerConfig.RADIUS_LEVEL_1.get(), DTServerConfig.RADIUS_LEVEL_2.get()));
         long tick = level.getGameTime();
@@ -138,7 +156,7 @@ public class DTOreRenderHandler {
         double textureRevealMult = DTClientConfig.TEXTURE_REVEAL_MULT.get();
         double revealRadius = radius * textureRevealMult;
 
-        boolean shaderPackActive = ModList.get().isLoaded("iris") && IrisCompat.isShaderPackInUse();
+        boolean shaderPackActive = IRIS_LOADED && IrisCompat.isShaderPackInUse();
 
         for (OreCluster cluster : result.clusters()) {
             BlockPos brokenPos = null;
@@ -204,18 +222,15 @@ public class DTOreRenderHandler {
                         model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, s, RandomSource.create(42L), list);
                         return List.copyOf(list);
                     });
-
                     if (!parts.isEmpty()) {
                         poseStack.pushPose();
                         poseStack.translate(
                                 pos.getX() - cameraPos.x,
                                 pos.getY() - cameraPos.y,
                                 pos.getZ() - cameraPos.z);
-
                         QuadInstance quadInstance = new QuadInstance();
                         quadInstance.setColor(goldTint);
                         quadInstance.setLightCoords(15728880);
-
                         event.getSubmitNodeCollector().submitCustomGeometry(poseStack, BLOCK_XRAY_TYPE,
                                 (pose, consumer) -> {
                                     for (BlockStateModelPart part : parts) {

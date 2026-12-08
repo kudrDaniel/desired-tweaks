@@ -10,9 +10,11 @@ import net.neoforged.fml.ModList;
 
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 import ru.duckcoder.desiredseries.desiredtweaks.compat.IrisCompat;
@@ -34,9 +36,16 @@ public class DTClientSetup {
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(LINES_NO_DEPTH);
         event.registerPipeline(BLOCK_XRAY);
-        
+
         if (ModList.get().isLoaded("iris")) {
             IrisCompat.registerPipelines();
         }
+    }
+
+    @SubscribeEvent
+    public static void onAddReloadListeners(AddClientReloadListenersEvent event) {
+        event.addListener(
+                Identifier.fromNamespaceAndPath(DesiredTweaks.MOD_ID, "ore_model_cache_cleaner"),
+                (ResourceManagerReloadListener) resourceManager -> DTOreRenderHandler.clearModelCache());
     }
 }
