@@ -16,7 +16,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OreHighlightServiceTest {
-
     private static final Identifier DIAMOND_ORE = Identifier.parse("minecraft:diamond_ore");
     private static final Identifier IRON_ORE = Identifier.parse("minecraft:iron_ore");
     private static final Identifier STONE = Identifier.parse("minecraft:stone");
@@ -33,6 +32,12 @@ class OreHighlightServiceTest {
     private static BlockSnapshot stone() {
         return new BlockSnapshot(STONE, Set.of());
     }
+
+    private static final java.util.concurrent.Executor DIRECT_EXECUTOR = task -> {
+        if (task != null) {
+            task.run();
+        }
+    };
 
     @Test
     void findsOresWithinRadius() {
@@ -105,7 +110,7 @@ class OreHighlightServiceTest {
         MapBlockAccess map = new MapBlockAccess();
         map.put(new BlockPos(1, 0, 0), ore(DIAMOND_ORE));
         CountingBlockAccess counting = new CountingBlockAccess(map);
-        OreHighlightService service = new OreHighlightService(Runnable::run);
+        OreHighlightService service = new OreHighlightService(DIRECT_EXECUTOR);
 
         service.get(0, BlockPos.ZERO, 4, counting, CONFIG);
         int firstCalls = counting.calls;
@@ -119,7 +124,7 @@ class OreHighlightServiceTest {
         MapBlockAccess map = new MapBlockAccess();
         map.put(new BlockPos(1, 0, 0), ore(DIAMOND_ORE));
         CountingBlockAccess counting = new CountingBlockAccess(map);
-        OreHighlightService service = new OreHighlightService(Runnable::run);
+        OreHighlightService service = new OreHighlightService(DIRECT_EXECUTOR);
 
         service.get(0, BlockPos.ZERO, 4, counting, CONFIG);
         int firstCalls = counting.calls;
@@ -133,7 +138,7 @@ class OreHighlightServiceTest {
         MapBlockAccess map = new MapBlockAccess();
         map.put(new BlockPos(1, 0, 0), ore(DIAMOND_ORE));
         map.put(new BlockPos(2, 0, 0), ore(DIAMOND_ORE));
-        OreHighlightService service = new OreHighlightService(Runnable::run);
+        OreHighlightService service = new OreHighlightService(DIRECT_EXECUTOR);
 
         ScanResult result = service.get(0, BlockPos.ZERO, 4, map, CONFIG);
 
@@ -151,7 +156,7 @@ class OreHighlightServiceTest {
         map.put(p2, ore(DIAMOND_ORE));
         map.put(p3, ore(DIAMOND_ORE));
 
-        OreHighlightService service = new OreHighlightService(Runnable::run);
+        OreHighlightService service = new OreHighlightService(DIRECT_EXECUTOR);
         service.get(0, BlockPos.ZERO, 5, map, CONFIG);
         assertEquals(1, service.get(1, BlockPos.ZERO, 5, map, CONFIG).clusters().size());
 
@@ -170,7 +175,7 @@ class OreHighlightServiceTest {
         BlockPos p2 = new BlockPos(2, 0, 0);
         map.put(p1, ore(DIAMOND_ORE));
 
-        OreHighlightService service = new OreHighlightService(Runnable::run);
+        OreHighlightService service = new OreHighlightService(DIRECT_EXECUTOR);
         service.get(0, BlockPos.ZERO, 4, map, CONFIG);
         assertEquals(1, service.get(1, BlockPos.ZERO, 4, map, CONFIG).clusters().size());
 
