@@ -39,11 +39,19 @@ public class DTClientSetup {
             .withCull(false)
             .build();
 
+    public static final RenderPipeline TREASURE_FOOTSTEPS = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(DesiredTweaks.MOD_ID, "pipeline/treasure_footsteps"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withCull(false)
+            .build();
+
     @SubscribeEvent
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(LINES_NO_DEPTH);
         event.registerPipeline(BLOCK_XRAY);
         event.registerPipeline(DANGER_CLOUD);
+        event.registerPipeline(TREASURE_FOOTSTEPS);
 
         if (ModList.get().isLoaded("iris")) {
             IrisCompat.registerPipelines();

@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class TreasureTrailCalculator {
-    public static final double STEP_SPACING = 0.65;
-    public static final double LATERAL_OFFSET = 0.16;
+    public static final double STEP_SPACING = 0.55;
+    public static final double LATERAL_OFFSET = 0.15;
 
     private TreasureTrailCalculator() {}
 
@@ -24,69 +24,78 @@ public final class TreasureTrailCalculator {
             double z,
             float yawRadians,
             boolean leftFoot,
-            int index,
-            boolean destinationMark
+            int index
     ) {}
 
-    public static List<FootstepPoint> buildTrail(double startX, double startZ, TreasureTarget target, double maxRadius) {
+    public static List<FootstepPoint> buildTrail(
+            double startX,
+            double startZ,
+            float playerYawDegrees,
+            TreasureTarget target,
+            double maxRadius
+    ) {
         double targetX = target.centerX();
         double targetZ = target.centerZ();
 
-        double dx = targetX - startX;
-        double dz = targetZ - startZ;
-        double distance = Math.hypot(dx, dz);
-
-        if (distance > maxRadius) {
+        double straightDistance = Math.hypot(targetX - startX, targetZ - startZ);
+        if (straightDistance > maxRadius || straightDistance < 0.6) {
             return List.of();
         }
 
+        double yawRad = Math.toRadians(playerYawDegrees);
+        double lookX = -Math.sin(yawRad);
+        double lookZ = Math.cos(yawRad);
+
+        double leadDistance = Math.min(straightDistance * 0.45, 2.5);
+        double ctrlX = startX + lookX * leadDistance;
+        double ctrlZ = startZ + lookZ * leadDistance;
+
         List<FootstepPoint> steps = new ArrayList<>();
-
-        if (distance < 1.1) {
-            float yaw = distance > 1e-4 ? (float) Math.atan2(dx, dz) : 0.0f;
-            addDestinationPair(steps, targetX, targetZ, yaw, 0);
-            return List.copyOf(steps);
-        }
-
-        double dirX = dx / distance;
-        double dirZ = dz / distance;
-        double perpX = dirZ;
-        double perpZ = -dirX;
-        float yaw = (float) Math.atan2(dirX, dirZ);
-
-        double currentDist = 0.75;
-        double stopDist = distance - 0.55;
+        int samples = 64;
+        double prevX = startX;
+        double prevZ = startZ;
+        double accumulatedDist = 0.0;
+        double nextStepDist = 0.70;
         int index = 0;
 
-        while (currentDist <= stopDist) {
-            boolean left = (index % 2 == 0);
-            double sideSign = left ? 1.0 : -1.0;
+        for (int i = 1; i <= samples; i++) {
+            double t = (double) i / samples;
+            double invT = 1.0 - t;
 
-            double px = startX + dirX * currentDist + perpX * (LATERAL_OFFSET * sideSign);
-            double pz = startZ + dirZ * currentDist + perpZ * (LATERAL_OFFSET * sideSign);
+            double bx = invT * invT * startX + 2.0 * invT * t * ctrlX + t * t * targetX;
+            double bz = invT * invT * startZ + 2.0 * invT * t * ctrlZ + t * t * targetZ;
 
-            steps.add(new FootstepPoint(px, pz, yaw, left, index, false));
-            index++;
-            currentDist += STEP_SPACING;
+            double segLen = Math.hypot(bx - prevX, bz - prevZ);
+            accumulatedDist += segLen;
+
+            if (accumulatedDist >= nextStepDist) {
+                double tanX = 2.0 * invT * (ctrlX - startX) + 2.0 * t * (targetX - ctrlX);
+                double tanZ = 2.0 * invT * (ctrlZ - startZ) + 2.0 * t * (targetZ - ctrlZ);
+                double tanLen = Math.hypot(tanX, tanZ);
+
+                if (tanLen > 1e-5) {
+                    double dirX = tanX / tanLen;
+                    double dirZ = tanZ / tanLen;
+                    double perpX = dirZ;
+                    double perpZ = -dirX;
+                    float yaw = (float) Math.atan2(dirX, dirZ);
+
+                    boolean left = (index % 2 == 0);
+                    double sideSign = left ? 1.0 : -1.0;
+
+                    double px = bx + perpX * (LATERAL_OFFSET * sideSign);
+                    double pz = bz + perpZ * (LATERAL_OFFSET * sideSign);
+
+                    steps.add(new FootstepPoint(px, pz, yaw, left, index));
+                    index++;
+                    nextStepDist += STEP_SPACING;
+                }
+            }
+
+            prevX = bx;
+            prevZ = bz;
         }
 
-        addDestinationPair(steps, targetX, targetZ, yaw, index);
         return List.copyOf(steps);
-    }
-
-    private static void addDestinationPair(List<FootstepPoint> steps, double targetX, double targetZ, float yaw, int startIndex) {
-        double dirX = Math.sin(yaw);
-        double dirZ = Math.cos(yaw);
-        double perpX = dirZ;
-        double perpZ = -dirX;
-
-        steps.add(new FootstepPoint(
-                targetX + perpX * LATERAL_OFFSET,
-                targetZ + perpZ * LATERAL_OFFSET,
-                yaw, true, startIndex, true));
-        steps.add(new FootstepPoint(
-                targetX - perpX * LATERAL_OFFSET,
-                targetZ - perpZ * LATERAL_OFFSET,
-                yaw, false, startIndex + 1, true));
     }
 }
