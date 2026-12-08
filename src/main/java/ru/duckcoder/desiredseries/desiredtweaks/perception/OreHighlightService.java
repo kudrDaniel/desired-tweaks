@@ -2,16 +2,29 @@ package ru.duckcoder.desiredseries.desiredtweaks.perception;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Util;
+import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.config.OreHighlightConfig;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class OreHighlightService {
+    private final Executor clusteringExecutor;
+
+    public OreHighlightService() {
+        this(Util.backgroundExecutor());
+    }
+
+    OreHighlightService(Executor clusteringExecutor) {
+        this.clusteringExecutor = Objects.requireNonNull(clusteringExecutor, "clusteringExecutor");
+    }
+
     static final int CACHE_TTL_TICKS = 20;
     static final int MAX_DRIFT_BLOCKS = 8;
     private static final long MAX_DRIFT_SQUARED = (long) MAX_DRIFT_BLOCKS * MAX_DRIFT_BLOCKS;
@@ -112,9 +125,12 @@ public final class OreHighlightService {
                         }
                     } else if (isClustering.compareAndSet(false, true)) {
                         CompletableFuture
-                                .supplyAsync(() -> OreClusterer.cluster(immutableHighlights), Util.backgroundExecutor())
+                                .supplyAsync(() -> OreClusterer.cluster(immutableHighlights), clusteringExecutor)
                                 .whenComplete((clusters, throwable) -> {
                                     try {
+                                        if (throwable != null) {
+                                            DesiredTweaks.LOGGER.error("Failed to cluster ore highlights", throwable);
+                                        }
                                         if (throwable == null && clusters != null
                                                 && generation.get() == taskGeneration) {
                                             activeResult
@@ -223,9 +239,13 @@ public final class OreHighlightService {
         activeResult.set(new ScanResult(immutableHighlights, List.copyOf(instantClusters)));
 
         if (isClustering.compareAndSet(false, true)) {
-            CompletableFuture.supplyAsync(() -> OreClusterer.cluster(immutableHighlights), Util.backgroundExecutor())
+            CompletableFuture.supplyAsync(() -> OreClusterer.cluster(immutableHighlights), clusteringExecutor)
                     .whenComplete((clusters, throwable) -> {
                         try {
+                            if (throwable != null) {
+                                DesiredTweaks.LOGGER.error("Failed to cluster ore highlights", throwable);
+                            }
+
                             if (throwable == null && clusters != null && generation.get() == newGen) {
                                 activeResult.set(new ScanResult(immutableHighlights, List.copyOf(clusters)));
                             }

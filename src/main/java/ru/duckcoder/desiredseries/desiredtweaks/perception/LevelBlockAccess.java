@@ -12,16 +12,16 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
-import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public final class LevelBlockAccess implements BlockAccess {
-    private static final Map<Block, BlockSnapshot> SNAPSHOT_CACHE = new IdentityHashMap<>();
+    private static final Map<Block, BlockSnapshot> SNAPSHOT_CACHE = new ConcurrentHashMap<>();
 
     private final Level level;
 
@@ -38,6 +38,10 @@ public final class LevelBlockAccess implements BlockAccess {
                     .collect(Collectors.toUnmodifiableSet());
             return new BlockSnapshot(id, tags);
         });
+    }
+
+    public static void clearSnapshotCache() {
+        SNAPSHOT_CACHE.clear();
     }
 
     @Override
@@ -71,7 +75,8 @@ public final class LevelBlockAccess implements BlockAccess {
         int maxSectionIndex = level.getSectionIndex(maxY);
         int rSq = radius * radius;
 
-        Predicate<BlockState> statePredicate = state -> !state.isAir() && filter.test(getOrCreateSnapshot(state.getBlock()));
+        Predicate<BlockState> statePredicate = state -> !state.isAir()
+                && filter.test(getOrCreateSnapshot(state.getBlock()));
 
         return new IncrementalScanner() {
             private int cx = minChunkX;
@@ -115,15 +120,18 @@ public final class LevelBlockAccess implements BlockAccess {
                                             int worldZ = chunkStartZ + lz;
                                             int dz = worldZ - center.getZ();
                                             int dxzSq = dxSq + dz * dz;
-                                            if (dxzSq > rSq) continue;
+                                            if (dxzSq > rSq)
+                                                continue;
 
                                             for (int ly = localStartY; ly <= localEndY; ly++) {
                                                 int worldY = sectionStartY + ly;
                                                 int dy = worldY - center.getY();
-                                                if (dxzSq + dy * dy > rSq) continue;
+                                                if (dxzSq + dy * dy > rSq)
+                                                    continue;
 
                                                 BlockState state = section.getBlockState(lx, ly, lz);
-                                                if (state.isAir()) continue;
+                                                if (state.isAir())
+                                                    continue;
 
                                                 BlockSnapshot snapshot = getOrCreateSnapshot(state.getBlock());
                                                 if (filter.test(snapshot)) {
@@ -157,7 +165,7 @@ public final class LevelBlockAccess implements BlockAccess {
 
     @Override
     public void scanSphere(BlockPos center, int radius, Predicate<BlockSnapshot> filter,
-                           BiConsumer<BlockPos, BlockSnapshot> consumer) {
+            BiConsumer<BlockPos, BlockSnapshot> consumer) {
         createIncrementalScanner(center, radius, filter).step(Long.MAX_VALUE, consumer);
     }
 }

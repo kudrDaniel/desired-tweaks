@@ -4,7 +4,8 @@ All notable changes to **Desired Tweaks** will be documented in this file.
 
 ## [Unreleased]
 
-### Rendering & Memory Optimization
+### Scanning, Rendering & Memory Optimization
+- **Block Tag Cache Invalidation:** Made `LevelBlockAccess` block snapshot caching thread-safe and added automatic cache invalidation on datapack tag updates (`TagsUpdatedEvent`) and world logout so custom ore tags stay up to date after `/reload`.
 - **Block Interaction Queue Cleanup:** Restricted `PENDING_BLOCK_CHECKS` tracking to when the `ECHO_LOCATION` effect is active and ensured the queue is cleared when the effect expires, on world disconnect, or across dimension changes.
 - **Ore Model Cache Invalidation:** Cleared `MODEL_PARTS_CACHE` upon dimension changes and hooked `DTOreRenderHandler.clearModelCache()` into the client resource reload listener (`F3 + T`) in `DTClientSetup` to prevent memory leaks and stale block textures.
 - **Per-Frame Render Optimizations:** Cached the `IRIS_LOADED` mod check at class initialization and consolidated `ECHO_LOCATION` `MobEffectInstance` queries to a single lookup per frame in `onSubmitCustomGeometry`.
