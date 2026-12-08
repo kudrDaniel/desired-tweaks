@@ -128,5 +128,14 @@
   "desiredtweaks.configuration.danger_sense_blocks.tooltip": "Список ID блоков или #тегов для Чувства опасности (руды автоматически игнорируются).",
 
   "desiredtweaks.configuration.danger_particle_density": "Плотность облака опасности",
-  "desiredtweaks.configuration.danger_particle_density.tooltip": "Множитель количества частиц в облаке при действии Чувства опасности."
+  "desiredtweaks.configuration.danger_particle_density.tooltip": "Множитель количества частиц в облаке при действии Чувства опасности.",
+
+  "desiredtweaks.configuration.treasure_footsteps_enabled": "Призрачные следы к кладу",
+  "desiredtweaks.configuration.treasure_footsteps_enabled.tooltip": "Показывает призрачные следы шагов к зарытому сундуку, если держать карту сокровищ рядом с целью.",
+
+  "desiredtweaks.configuration.treasure_footsteps_radius": "Радиус следов к кладу",
+  "desiredtweaks.configuration.treasure_footsteps_radius.tooltip": "Расстояние в блоках до зарытого сундука, на котором начинают появляться призрачные следы.",
+
+  "desiredtweaks.configuration.treasure_footsteps_color": "Цвет следов к кладу",
+  "desiredtweaks.configuration.treasure_footsteps_color.tooltip": "Призрачный оттенок следов, ведущих к сокровищу."
 }

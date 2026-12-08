@@ -128,5 +128,14 @@
   "desiredtweaks.configuration.danger_sense_blocks.tooltip": "List of block IDs or #tags highlighted by Danger Sense (ores are automatically ignored).",
 
   "desiredtweaks.configuration.danger_particle_density": "Danger Cloud Particle Density",
-  "desiredtweaks.configuration.danger_particle_density.tooltip": "Multiplier for the number of particles rendered in Danger Sense clouds."
+  "desiredtweaks.configuration.danger_particle_density.tooltip": "Multiplier for the number of particles rendered in Danger Sense clouds.",
+  
+  "desiredtweaks.configuration.treasure_footsteps_enabled": "Treasure Map Footsteps",
+  "desiredtweaks.configuration.treasure_footsteps_enabled.tooltip": "Guides you with ghostly footsteps when holding a treasure map close to the buried chest.",
+
+  "desiredtweaks.configuration.treasure_footsteps_radius": "Treasure Footsteps Radius",
+  "desiredtweaks.configuration.treasure_footsteps_radius.tooltip": "Distance in blocks from the buried treasure where ghostly footsteps start appearing.",
+
+  "desiredtweaks.configuration.treasure_footsteps_color": "Treasure Footsteps Color",
+  "desiredtweaks.configuration.treasure_footsteps_color.tooltip": "Ghostly color tint used for the treasure trail footsteps."
 }
