@@ -19,8 +19,14 @@
     "minecraft:gravel",
     "minecraft:suspicious_gravel",
     "minecraft:suspicious_sand",
+    "minecraft:infested_stone",
+    "minecraft:infested_cobblestone",
+    "minecraft:infested_stone_bricks",
+    "minecraft:infested_mossy_stone_bricks",
+    "minecraft:infested_cracked_stone_bricks",
+    "minecraft:infested_chiseled_stone_bricks",
+    "minecraft:infested_deepslate",
     "#minecraft:sand",
-    "#minecraft:infested_blocks",
     "#minecraft:anvil"
   ]
 }

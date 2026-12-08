@@ -73,7 +73,7 @@ public class DTServerConfig {
         public static final ModConfigSpec.IntValue DANGER_SENSE_WALL_RADIUS = BUILDER
                         .comment("Through-wall sixth-sense radius for Danger Sense (in blocks, 0 to disable)")
                         .translation("desiredtweaks.configuration.danger_sense_wall_radius")
-                        .defineInRange("dangerSenseWallRadius", 3, 0, 8);
+                        .defineInRange("dangerSenseWallRadius", 5, 0, 12);
 
         public static final ModConfigSpec.ConfigValue<List<? extends String>> DANGER_SENSE_BLOCKS = BUILDER
                         .comment("List of dangerous block IDs or #tags to detect (ores are automatically excluded)")

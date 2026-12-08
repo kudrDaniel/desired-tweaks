@@ -32,10 +32,18 @@ public class DTClientSetup {
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .build();
 
+    public static final RenderPipeline DANGER_CLOUD = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(DesiredTweaks.MOD_ID, "pipeline/danger_cloud"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withCull(false)
+            .build();
+
     @SubscribeEvent
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(LINES_NO_DEPTH);
         event.registerPipeline(BLOCK_XRAY);
+        event.registerPipeline(DANGER_CLOUD);
 
         if (ModList.get().isLoaded("iris")) {
             IrisCompat.registerPipelines();

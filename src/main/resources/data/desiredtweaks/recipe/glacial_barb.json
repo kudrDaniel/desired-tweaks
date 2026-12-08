@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "desiredtweaks:crafting_shaped_return_bucket",
   "category": "misc",
   "pattern": [
     " C ",
