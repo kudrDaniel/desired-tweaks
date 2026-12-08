@@ -18,6 +18,10 @@ public final class DTItems {
             () -> new Item.Properties()
                     .rarity(Rarity.UNCOMMON)
                     .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+    public static final DeferredItem<Item> GLACIAL_BARB = ITEMS.registerSimpleItem(
+            "glacial_barb",
+            () -> new Item.Properties()
+                    .rarity(Rarity.UNCOMMON));
 
     private DTItems() {
     }
@@ -30,6 +34,7 @@ public final class DTItems {
     private static void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(PULSATING_ECHO_SHARD);
+            event.accept(GLACIAL_BARB);
         }
     }
 }

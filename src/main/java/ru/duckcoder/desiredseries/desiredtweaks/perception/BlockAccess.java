@@ -22,12 +22,13 @@ public interface BlockAccess {
     }
 
     default void scanSphere(BlockPos center, int radius, Predicate<BlockSnapshot> filter,
-                            BiConsumer<BlockPos, BlockSnapshot> consumer) {
+            BiConsumer<BlockPos, BlockSnapshot> consumer) {
         int rSq = radius * radius;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
-                    if (dx * dx + dy * dy + dz * dz > rSq) continue;
+                    if (dx * dx + dy * dy + dz * dz > rSq)
+                        continue;
 
                     BlockPos pos = center.offset(dx, dy, dz);
                     sample(pos).ifPresent(snapshot -> {
@@ -38,5 +39,9 @@ public interface BlockAccess {
                 }
             }
         }
+    }
+
+    default boolean isUnsupportedBelow(BlockPos pos) {
+        return true;
     }
 }

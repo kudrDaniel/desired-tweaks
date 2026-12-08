@@ -9,6 +9,7 @@ import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTServerConfig;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.LevelBlockAccess;
+import ru.duckcoder.desiredseries.desiredtweaks.perception.config.DangerSenseConfig;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.config.OreHighlightConfig;
 
 import java.util.List;
@@ -16,6 +17,8 @@ import java.util.List;
 @EventBusSubscriber(modid = DesiredTweaks.MOD_ID, value = Dist.CLIENT)
 public class DTClientConfigEvents {
     public static OreHighlightConfig ORE_CONFIG = OreHighlightConfig.parse(List.of());
+
+    public static DangerSenseConfig DANGER_CONFIG = DangerSenseConfig.parse(List.of());
 
     @SubscribeEvent
     public static void onTagsUpdated(TagsUpdatedEvent event) {
@@ -49,6 +52,13 @@ public class DTClientConfigEvents {
         } catch (Exception e) {
             DesiredTweaks.LOGGER
                     .error("Failed to parse OreHighlightConfig! Please check your config file for syntax errors.", e);
+        }
+
+        try {
+            DANGER_CONFIG = DangerSenseConfig.parse(DTServerConfig.DANGER_SENSE_BLOCKS.get());
+        } catch (Exception e) {
+            DesiredTweaks.LOGGER
+                    .error("Failed to parse DangerSenseConfig! Please check your config file for syntax errors.", e);
         }
     }
 }

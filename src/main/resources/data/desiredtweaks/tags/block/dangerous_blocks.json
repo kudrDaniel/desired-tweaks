@@ -1,0 +1,32 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cobweb",
+    "minecraft:tripwire",
+    "minecraft:tripwire_hook",
+    "minecraft:trapped_chest",
+    "minecraft:tnt",
+    "minecraft:powder_snow",
+    "minecraft:sculk_shrieker",
+    "minecraft:sculk_sensor",
+    "minecraft:calibrated_sculk_sensor",
+    "minecraft:magma_block",
+    "minecraft:pointed_dripstone",
+    "minecraft:cactus",
+    "minecraft:sweet_berry_bush",
+    "minecraft:wither_rose",
+    "minecraft:lava",
+    "minecraft:gravel",
+    "minecraft:suspicious_gravel",
+    "minecraft:suspicious_sand",
+    "minecraft:infested_stone",
+    "minecraft:infested_cobblestone",
+    "minecraft:infested_stone_bricks",
+    "minecraft:infested_mossy_stone_bricks",
+    "minecraft:infested_cracked_stone_bricks",
+    "minecraft:infested_chiseled_stone_bricks",
+    "minecraft:infested_deepslate",
+    "#minecraft:sand",
+    "#minecraft:anvil"
+  ]
+}

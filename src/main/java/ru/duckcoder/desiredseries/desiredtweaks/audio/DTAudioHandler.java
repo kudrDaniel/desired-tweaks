@@ -23,6 +23,8 @@ public class DTAudioHandler {
     private static boolean wasDeaf = false;
     private static int lastDeafDuration = 0;
 
+    private static long deafnessTriggeredTick = Long.MIN_VALUE;
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -31,6 +33,7 @@ public class DTAudioHandler {
             TinnitusGenerator.stop();
             wasDeaf = false;
             lastDeafDuration = 0;
+            deafnessTriggeredTick = Long.MIN_VALUE;
             return;
         }
 
@@ -56,6 +59,7 @@ public class DTAudioHandler {
 
                 if (!wasDeaf || currentDuration > lastDeafDuration + 5) {
                     TinnitusGenerator.play(targetVolume);
+                    deafnessTriggeredTick = player.level().getGameTime();
                 } else {
                     TinnitusGenerator.setVolume(targetVolume);
                 }
@@ -98,6 +102,7 @@ public class DTAudioHandler {
         TinnitusGenerator.onSoundEngineReload();
         wasDeaf = false;
         lastDeafDuration = 0;
+        deafnessTriggeredTick = Long.MIN_VALUE;
     }
 
     @SubscribeEvent
@@ -106,5 +111,23 @@ public class DTAudioHandler {
         TinnitusGenerator.cleanup();
         wasDeaf = false;
         lastDeafDuration = 0;
+        deafnessTriggeredTick = Long.MIN_VALUE;
+    }
+
+    public static float getDangerSenseClarity(long currentTick) {
+        if (deafnessTriggeredTick == Long.MIN_VALUE) {
+            return 1.0f;
+        }
+        long elapsed = currentTick - deafnessTriggeredTick;
+        if (elapsed < 0L) {
+            return 1.0f;
+        }
+        if (elapsed < 100L) {
+            return 0.0f;
+        }
+        if (elapsed < 200L) {
+            return (elapsed - 100L) / 100.0f;
+        }
+        return 1.0f;
     }
 }

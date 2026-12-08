@@ -11,6 +11,7 @@ public final class IrisCompat {
         IrisApi api = IrisApi.getInstance();
         api.assignPipeline(DTClientSetup.LINES_NO_DEPTH, IrisProgram.LINES);
         api.assignPipeline(DTClientSetup.BLOCK_XRAY, IrisProgram.PARTICLES_TRANSLUCENT);
+        api.assignPipeline(DTClientSetup.DANGER_CLOUD, IrisProgram.PARTICLES_TRANSLUCENT);
     }
 
     public static boolean isShaderPackInUse() {

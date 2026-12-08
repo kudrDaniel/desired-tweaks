@@ -4,6 +4,11 @@ All notable changes to **Desired Tweaks** will be documented in this file.
 
 ## [Unreleased]
 
+### New Mechanics & Content
+- **Danger Sense Potion & Glacial Barb:** Added the **Glacial Barb** crafting ingredient (crafted from 4 Cactus around a Powder Snow Bucket, returning the empty bucket) and the **Danger Sense** potion line (Regular, Extended, Strong, Splash, Lingering, Tipped Arrows).
+- **Threat Cloud Visualization:** Highlights nearby hazards (cobwebs, tripwires, trapped chests, TNT, powder snow, sculk shriekers/sensors, infested blocks, and unsupported falling gravel/sand) with a crimson particle cloud within line-of-sight (`14`/`22` blocks) and through walls at close range (`5` blocks).
+- **Anti-Ore Protection & Deafness Interaction:** Automatically excludes all vanilla and modded ores from Danger Sense rules, and temporarily suppresses danger perception during the 5-second Deafness tinnitus followed by a 5-second gradual recovery.
+
 ### Scanning, Rendering & Memory Optimization
 - **Block Tag Cache Invalidation:** Made `LevelBlockAccess` block snapshot caching thread-safe and added automatic cache invalidation on datapack tag updates (`TagsUpdatedEvent`) and world logout so custom ore tags stay up to date after `/reload`.
 - **Block Interaction Queue Cleanup:** Restricted `PENDING_BLOCK_CHECKS` tracking to when the `ECHO_LOCATION` effect is active and ensured the queue is cleared when the effect expires, on world disconnect, or across dimension changes.

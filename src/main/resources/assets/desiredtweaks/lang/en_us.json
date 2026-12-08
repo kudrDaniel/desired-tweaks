@@ -94,5 +94,39 @@
   "desiredtweaks.configuration.ore_rule_editor.color": "Highlight Color:",
   "desiredtweaks.configuration.ore_rule_editor.color.hint": "Color (#HEX)",
   "desiredtweaks.configuration.ore_rule_editor.children_header": "--- Children ---",
-  "desiredtweaks.configuration.ore_rule_editor.add_child": "Add Child"
+  "desiredtweaks.configuration.ore_rule_editor.add_child": "Add Child",
+
+  "item.desiredtweaks.glacial_barb": "Glacial Barb",
+  "effect.desiredtweaks.danger_sense": "Danger Sense",
+
+  "item.minecraft.potion.effect.danger_sense": "Potion of Danger Sense",
+  "item.minecraft.potion.effect.long_danger_sense": "Potion of Danger Sense",
+  "item.minecraft.potion.effect.strong_danger_sense": "Potion of Danger Sense",
+
+  "item.minecraft.splash_potion.effect.danger_sense": "Splash Potion of Danger Sense",
+  "item.minecraft.splash_potion.effect.long_danger_sense": "Splash Potion of Danger Sense",
+  "item.minecraft.splash_potion.effect.strong_danger_sense": "Splash Potion of Danger Sense",
+
+  "item.minecraft.lingering_potion.effect.danger_sense": "Lingering Potion of Danger Sense",
+  "item.minecraft.lingering_potion.effect.long_danger_sense": "Lingering Potion of Danger Sense",
+  "item.minecraft.lingering_potion.effect.strong_danger_sense": "Lingering Potion of Danger Sense",
+
+  "item.minecraft.tipped_arrow.effect.danger_sense": "Arrow of Danger Sense",
+  "item.minecraft.tipped_arrow.effect.long_danger_sense": "Arrow of Danger Sense",
+  "item.minecraft.tipped_arrow.effect.strong_danger_sense": "Arrow of Danger Sense",
+
+    "desiredtweaks.configuration.danger_sense_radius_1": "Danger Sense I Radius",
+  "desiredtweaks.configuration.danger_sense_radius_1.tooltip": "Line-of-sight detection radius in blocks for Danger Sense I.",
+
+  "desiredtweaks.configuration.danger_sense_radius_2": "Danger Sense II Radius",
+  "desiredtweaks.configuration.danger_sense_radius_2.tooltip": "Line-of-sight detection radius in blocks for Danger Sense II.",
+
+  "desiredtweaks.configuration.danger_sense_wall_radius": "Danger Sense Through-Wall Radius",
+  "desiredtweaks.configuration.danger_sense_wall_radius.tooltip": "Short-range radius in blocks where hidden dangers are sensed through walls.",
+
+  "desiredtweaks.configuration.danger_sense_blocks": "Dangerous Blocks List",
+  "desiredtweaks.configuration.danger_sense_blocks.tooltip": "List of block IDs or #tags highlighted by Danger Sense (ores are automatically ignored).",
+
+  "desiredtweaks.configuration.danger_particle_density": "Danger Cloud Particle Density",
+  "desiredtweaks.configuration.danger_particle_density.tooltip": "Multiplier for the number of particles rendered in Danger Sense clouds."
 }

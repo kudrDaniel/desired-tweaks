@@ -13,6 +13,7 @@ import ru.duckcoder.desiredseries.desiredtweaks.core.DTBrewingRecipes;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTEffects;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTItems;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTPotions;
+import ru.duckcoder.desiredseries.desiredtweaks.core.DTRecipeSerializers;
 import ru.duckcoder.desiredseries.desiredtweaks.core.DTServerConfig;
 
 @Mod(DesiredTweaks.MOD_ID)
@@ -24,6 +25,7 @@ public class DesiredTweaks {
         DTEffects.register(modEventBus);
         DTPotions.register(modEventBus);
         DTItems.register(modEventBus);
+        DTRecipeSerializers.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(DTBrewingRecipes.class);
 

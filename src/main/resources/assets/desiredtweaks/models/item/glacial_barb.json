@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "desiredtweaks:item/glacial_barb"
+  }
+}
