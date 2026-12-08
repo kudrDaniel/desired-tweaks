@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "CBC",
+    " C "
+  ],
+  "key": {
+    "C": "minecraft:cactus",
+    "B": "minecraft:powder_snow_bucket"
+  },
+  "result": {
+    "id": "desiredtweaks:glacial_barb",
+    "count": 4
+  }
+}
