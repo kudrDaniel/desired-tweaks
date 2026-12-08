@@ -172,7 +172,6 @@ public final class OreHighlightService {
             if (!cluster.blocks().contains(pos)) {
                 updatedClusters.add(cluster);
             } else if (cluster.blocks().size() > 1) {
-                // Пересобираем только один затронутый кластер (занимает < 0.02 мс)
                 List<Highlight> clusterHighlights = cluster.blocks().stream()
                         .filter(p -> !p.equals(pos))
                         .map(p -> new Highlight(p, cluster.color()))

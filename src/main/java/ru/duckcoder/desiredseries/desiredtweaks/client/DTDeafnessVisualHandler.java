@@ -33,9 +33,6 @@ public class DTDeafnessVisualHandler {
         float configStrength = DTClientConfig.VIGNETTE_STRENGTH.get().floatValue();
         float baseStrength = Mth.clamp((amp > 0 ? 0.95f : 0.65f) * fadeOut * configStrength, 0.0f, 1.0f);
 
-        // Для RenderPipelines.VIGNETTE интенсивность затемнения задается яркостью RGB (0..255),
-        // так как смешивание идет мультипликативно (ONE_MINUS_SRC_COLOR).
-        // Легкое снижение синего канала придает тени холодный «скалковый» оттенок.
         int shade = (int) (255 * baseStrength);
         int r = shade;
         int g = shade;

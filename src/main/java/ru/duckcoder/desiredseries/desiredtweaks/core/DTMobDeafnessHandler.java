@@ -26,7 +26,7 @@ public class DTMobDeafnessHandler {
     public static void onEffectAdded(MobEffectEvent.Added event) {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof Mob mob)) return;
-        if (mob instanceof Warden) return; // Варден обрабатывается отдельно в DPWardenDeafnessHandler
+        if (mob instanceof Warden) return;
         if (!event.getEffectInstance().getEffect().is(DTEffects.DEAFNESS.getKey())) return;
 
         if (event.getOldEffectInstance() != null) {

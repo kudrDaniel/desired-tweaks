@@ -39,8 +39,7 @@ public class DTOreRulesEditorScreen extends OptionsSubScreen {
 
     private DTOreRulesEditorScreen(Screen rootParent, List<String> workingList, String currentParentName,
             Consumer<List<String>> saveCallback) {
-        super(rootParent, Minecraft.getInstance().options, Component.empty()); // Передаем пустой заголовок, он
-                                                                               // переопределится в getTitle()
+        super(rootParent, Minecraft.getInstance().options, Component.empty());
         this.rootParent = rootParent;
         this.workingList = workingList;
         this.currentParentName = currentParentName;
