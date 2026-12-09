@@ -2,7 +2,7 @@
 
 All notable changes to **Desired Tweaks** will be documented in this file.
 
-## [Unreleased]
+## Desired Tweaks v 1.1.1 (NeoForge 26.2)
 
 ### Bug Fixes & Performance
 - **Large Hazard Cluster Stability & Progressive Scanning:** Capped Danger Sense cluster sizes at `64` blocks, filtered out fully enclosed interior blocks (such as deep lava lake cores), pre-selected up to `12` representative render points per cluster in the background worker, and enabled progressive partial-result publishing every `4` ticks so nearby hazards appear immediately at large scan radii.
