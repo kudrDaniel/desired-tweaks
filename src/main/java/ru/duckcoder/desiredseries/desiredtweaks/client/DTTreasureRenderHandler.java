@@ -111,13 +111,17 @@ public class DTTreasureRenderHandler {
 
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
-        if (!DTClientConfig.TREASURE_FOOTSTEPS_ENABLED.get())
+        if (!DTClientConfig.TREASURE_FOOTSTEPS_ENABLED.get()) {
+            clearActiveTrail();
             return;
+        }
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null)
+        if (player == null) {
+            clearActiveTrail();
             return;
+        }
 
         Level level = player.level();
         ResourceKey<Level> currentDim = level.dimension();
@@ -127,18 +131,24 @@ public class DTTreasureRenderHandler {
         }
 
         Optional<TreasureTarget> targetOpt = findHeldTreasureTarget(player);
-        if (targetOpt.isEmpty())
+        if (targetOpt.isEmpty()) {
+            clearActiveTrail();
             return;
+        }
 
         TreasureTarget target = targetOpt.get();
-        if (COMPLETED_TREASURES.contains(target))
+        if (COMPLETED_TREASURES.contains(target)) {
+            clearActiveTrail();
             return;
+        }
 
         int maxRadius = DTClientConfig.TREASURE_FOOTSTEPS_RADIUS.get();
         double dx = target.centerX() - player.getX();
         double dz = target.centerZ() - player.getZ();
-        if (dx * dx + dz * dz > (double) maxRadius * maxRadius)
+        if (dx * dx + dz * dz > (double) maxRadius * maxRadius) {
+            clearActiveTrail();
             return;
+        }
 
         if (!isTreasureStillBuried(level, target, player.getBlockY())) {
             COMPLETED_TREASURES.add(target);
@@ -305,5 +315,11 @@ public class DTTreasureRenderHandler {
                     .setColor(color)
                     .setLight(15728880);
         }
+    }
+
+    private static void clearActiveTrail() {
+        cachedSteps = List.of();
+        cachedTarget = null;
+        trailCreatedTick = Long.MIN_VALUE;
     }
 }
