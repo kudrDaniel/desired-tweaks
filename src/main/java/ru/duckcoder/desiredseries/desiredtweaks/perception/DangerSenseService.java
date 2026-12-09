@@ -21,7 +21,7 @@ public final class DangerSenseService {
     static final int MAX_DRIFT_BLOCKS = 8;
     private static final long MAX_DRIFT_SQUARED = (long) MAX_DRIFT_BLOCKS * MAX_DRIFT_BLOCKS;
     private static final long TELEPORT_RESET_SQUARED = 128L * 128L;
-    private static final long FRAME_SCAN_BUDGET_NANOS = 750_000L;
+    private static final long FRAME_SCAN_BUDGET_NANOS = 1_500_000L;
 
     private static final ScanResult EMPTY_RESULT = new ScanResult(Set.of(), List.of());
 
@@ -36,6 +36,7 @@ public final class DangerSenseService {
     private BlockAccess.IncrementalScanner activeScanner = null;
     private Set<BlockPos> pendingPositions = null;
     private int scanningGeneration = -1;
+    private int scanTicksElapsed = 0;
 
     private long lastCompletedTick = Long.MIN_VALUE;
     private BlockPos lastScanCenter;
@@ -93,6 +94,7 @@ public final class DangerSenseService {
                         center,
                         radius,
                         snapshot -> dangerConfig.matches(snapshot.id(), snapshot.tags()::contains, oreConfig));
+                scanTicksElapsed = 0;
             }
         }
 
@@ -103,6 +105,7 @@ public final class DangerSenseService {
             } else {
                 long deadline = System.nanoTime() + FRAME_SCAN_BUDGET_NANOS;
                 Set<BlockPos> buffer = pendingPositions;
+                scanTicksElapsed++;
 
                 boolean finished = activeScanner.step(deadline, (pos, snapshot) -> {
                     if (!snapshot.falling() || access.isUnsupportedBelow(pos)) {
@@ -110,22 +113,30 @@ public final class DangerSenseService {
                     }
                 });
 
-                if (finished) {
-                    activeScanner = null;
-                    pendingPositions = null;
-                    lastCompletedTick = currentTick;
+                boolean shouldPublishPartial = !finished && (scanTicksElapsed % 4 == 0) && !buffer.isEmpty();
 
+                if (finished || shouldPublishPartial) {
                     int taskGeneration = scanningGeneration;
 
+                    if (finished) {
+                        activeScanner = null;
+                        pendingPositions = null;
+                        lastCompletedTick = currentTick;
+                    }
+
                     if (buffer.isEmpty()) {
-                        if (generation.get() == taskGeneration) {
+                        if (finished && generation.get() == taskGeneration) {
                             activeResult.set(EMPTY_RESULT);
                         }
                     } else if (isClustering.compareAndSet(false, true)) {
-                        final Set<BlockPos> rawPositions = buffer;
+                        final List<BlockPos> snapshotList = finished ? null : new ArrayList<>(buffer);
+                        final Set<BlockPos> finalBuffer = finished ? buffer : null;
+
                         CompletableFuture
                                 .supplyAsync(() -> {
-                                    Set<BlockPos> immutablePositions = Set.copyOf(rawPositions);
+                                    Set<BlockPos> immutablePositions = finalBuffer != null
+                                            ? Set.copyOf(finalBuffer)
+                                            : Set.copyOf(snapshotList);
                                     List<DangerCluster> clusters = DangerClusterer.cluster(immutablePositions);
                                     return new ScanResult(immutablePositions, List.copyOf(clusters));
                                 }, clusteringExecutor)
@@ -154,6 +165,7 @@ public final class DangerSenseService {
         pendingPositions = null;
         lastScanCenter = null;
         lastCompletedTick = Long.MIN_VALUE;
+        scanTicksElapsed = 0;
     }
 
     public void removeBlock(BlockPos pos) {

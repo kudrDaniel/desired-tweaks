@@ -5,9 +5,9 @@ All notable changes to **Desired Tweaks** will be documented in this file.
 ## [Unreleased]
 
 ### Bug Fixes & Performance
-- **Large Hazard Cluster Stability & Surface Filtering:** Capped Danger Sense cluster sizes at `64` blocks, filtered out fully enclosed interior blocks (such as deep lava lake cores), and pre-selected up to `12` representative render points per cluster in the background worker to prevent flickering near massive lava lakes.
-- **Line-of-Sight & Entity Occlusion:** Updated Danger Sense line-of-sight checks to target a representative hazard block rather than the cluster's bounding box center, skipped behind-player raycasts outside the through-wall radius, and prevented threat particles from rendering over living entities and the third-person player model.
-- **Three-Tier Render Architecture & Smooth Transitions:** Moved line-of-sight raycasting, entity bounding box collection, and per-block `smoothstep` fade transitions (`1.35s` in / `1.65s` out) from the render loop to the client tick (`20 Hz`) with partial-tick interpolation, consolidated rendering into a single geometry batch without CPU quad sorting, and moved set copying off the main thread with a `0.75 ms` scan budget.
+- **Large Hazard Cluster Stability & Progressive Scanning:** Capped Danger Sense cluster sizes at `64` blocks, filtered out fully enclosed interior blocks (such as deep lava lake cores), pre-selected up to `12` representative render points per cluster in the background worker, and enabled progressive partial-result publishing every `4` ticks so nearby hazards appear immediately at large scan radii.
+- **Dual-Pipeline Depth Occlusion & Line-of-Sight Accuracy:** Split Danger Sense rendering into a depth-tested pipeline (`GREATER_THAN_OR_EQUAL`) for line-of-sight hazards—allowing the GPU to naturally occlude particles behind terrain, mobs, and the third-person player model—and a muted through-wall pipeline (`ALWAYS_PASS`) within the 5-block sensing radius. Updated line-of-sight checks to sample up to `4` distributed cluster points with fluid-aware raycasting (`ClipContext.Fluid.ANY`) and skipped behind-player raycasts.
+- **Three-Tier Render Architecture & Smooth Transitions:** Moved line-of-sight raycasting and per-block `smoothstep` fade transitions (`1.35s` in / `1.65s` out) from the render loop to the client tick (`20 Hz`) with partial-tick interpolation, removed CPU quad sorting (`.sortOnUpload()`), and moved set copying off the main thread with a `1.50 ms` scan budget.
 
 ## Desired Tweaks v 1.1.0 (NeoForge 26.2)
 

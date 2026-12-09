@@ -16,8 +16,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -69,19 +67,30 @@ public class DTDangerRenderHandler {
                     .useLightmap()
                     .createRenderSetup());
 
-    private record PreparedBlock(BlockPos pos, double falloff, float prevFade, float currFade) {
+    public static final RenderType DANGER_CLOUD_SENSE_TYPE = RenderType.create(
+            "danger_cloud_sense",
+            RenderSetup.builder(DTClientSetup.DANGER_CLOUD_SENSE)
+                    .withTexture("Sampler0", WISP_TEXTURE,
+                            () -> RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE,
+                                    AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST, false))
+                    .useLightmap()
+                    .createRenderSetup());
+
+    private record PreparedBlock(BlockPos pos, double falloff, float prevFade, float currFade, boolean throughWall) {
     }
 
     private record PreparedDangerFrame(
             long gameTick,
-            List<PreparedBlock> blocks,
-            List<AABB> entityBoxes,
+            List<PreparedBlock> directBlocks,
+            List<PreparedBlock> senseBlocks,
             float clarity,
             double spread,
             int amplifier,
             double densityMult) {
         static final PreparedDangerFrame EMPTY = new PreparedDangerFrame(0L, List.of(), List.of(), 0.0f, 0.65, 0, 1.0);
     }
+
+    private static final Map<BlockPos, Boolean> BLOCK_LAST_THROUGH_WALL = new HashMap<>();
 
     private static final Map<UUID, DangerSenseService> SERVICES = new HashMap<>();
     private static final List<BlockPos> PENDING_BLOCK_CHECKS = new ArrayList<>();
@@ -96,6 +105,7 @@ public class DTDangerRenderHandler {
         PENDING_BLOCK_CHECKS.clear();
         BLOCK_FADE.clear();
         BLOCK_LAST_FALLOFF.clear();
+        BLOCK_LAST_THROUGH_WALL.clear();
         lastDimension = null;
         preparedFrame = PreparedDangerFrame.EMPTY;
     }
@@ -104,6 +114,7 @@ public class DTDangerRenderHandler {
         PENDING_BLOCK_CHECKS.clear();
         BLOCK_FADE.clear();
         BLOCK_LAST_FALLOFF.clear();
+        BLOCK_LAST_THROUGH_WALL.clear();
         preparedFrame = PreparedDangerFrame.EMPTY;
     }
 
@@ -188,7 +199,10 @@ public class DTDangerRenderHandler {
         Vec3 eyePos = player.getEyePosition(1.0f);
         double spread = amplifier > 0 ? 0.25 : 0.65;
         double wallRadiusSq = (double) wallRadius * wallRadius;
-        Map<BlockPos, Double> visibleFalloffMap = new HashMap<>();
+
+        record VisibleBlockInfo(double falloff, boolean throughWall) {
+        }
+        Map<BlockPos, VisibleBlockInfo> visibleMap = new HashMap<>();
 
         for (DangerCluster cluster : result.clusters()) {
             if (cluster.renderPoints().isEmpty()) {
@@ -211,73 +225,94 @@ public class DTDangerRenderHandler {
                 }
             }
 
-            BlockPos referenceBlock = cluster.renderPoints().get(0);
-            boolean lineOfSight = distance <= visionRadius
-                    && hasLineOfSight(level, player, eyePos, referenceBlock, cluster);
+            boolean lineOfSight = false;
+            if (distance <= visionRadius) {
+                List<BlockPos> points = cluster.renderPoints();
+                int step = Math.max(1, points.size() / 4);
+                for (int i = 0; i < points.size(); i += step) {
+                    if (hasLineOfSight(level, player, eyePos, points.get(i), cluster)) {
+                        lineOfSight = true;
+                        break;
+                    }
+                }
+            }
 
             if (!lineOfSight && !visibleThroughWall) {
                 continue;
             }
 
+            boolean isThroughWall = !lineOfSight;
             for (BlockPos pos : cluster.renderPoints()) {
                 double blockDistSq = eyePos.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-                if (!lineOfSight && blockDistSq > wallRadiusSq) {
+                if (isThroughWall && blockDistSq > wallRadiusSq) {
                     continue;
                 }
 
                 double blockDist = Math.sqrt(blockDistSq);
-                double activeRadius = lineOfSight ? Math.max(1.0, visionRadius) : Math.max(1.0, wallRadius);
+                double activeRadius = isThroughWall ? Math.max(1.0, wallRadius) : Math.max(1.0, visionRadius);
                 double falloff = Mth.clamp(1.0 - (blockDist / activeRadius), 0.15, 1.0);
-                visibleFalloffMap.put(pos, falloff);
+                visibleMap.put(pos, new VisibleBlockInfo(falloff, isThroughWall));
             }
         }
 
-        List<PreparedBlock> nextPreparedBlocks = new ArrayList<>(visibleFalloffMap.size() + BLOCK_FADE.size());
+        List<PreparedBlock> directPrepared = new ArrayList<>();
+        List<PreparedBlock> sensePrepared = new ArrayList<>();
 
-        for (Map.Entry<BlockPos, Double> entry : visibleFalloffMap.entrySet()) {
+        for (Map.Entry<BlockPos, VisibleBlockInfo> entry : visibleMap.entrySet()) {
             BlockPos pos = entry.getKey();
-            double falloff = entry.getValue();
-            BLOCK_LAST_FALLOFF.put(pos, falloff);
+            VisibleBlockInfo info = entry.getValue();
+            BLOCK_LAST_FALLOFF.put(pos, info.falloff());
+            BLOCK_LAST_THROUGH_WALL.put(pos, info.throughWall());
+
             float prev = BLOCK_FADE.getOrDefault(pos, 0.0f);
             float curr = Math.min(1.0f, prev + FADE_IN_PER_TICK);
             BLOCK_FADE.put(pos, curr);
-            nextPreparedBlocks.add(new PreparedBlock(pos, falloff, prev, curr));
+
+            PreparedBlock pb = new PreparedBlock(pos, info.falloff(), prev, curr, info.throughWall());
+            if (info.throughWall()) {
+                sensePrepared.add(pb);
+            } else {
+                directPrepared.add(pb);
+            }
         }
+
         var fadeIt = BLOCK_FADE.entrySet().iterator();
         while (fadeIt.hasNext()) {
             Map.Entry<BlockPos, Float> entry = fadeIt.next();
             BlockPos pos = entry.getKey();
-            if (visibleFalloffMap.containsKey(pos)) {
+            if (visibleMap.containsKey(pos)) {
                 continue;
             }
+
             float prev = entry.getValue();
             float curr = Math.max(0.0f, prev - FADE_OUT_PER_TICK);
             if (curr <= 0.005f) {
                 fadeIt.remove();
                 BLOCK_LAST_FALLOFF.remove(pos);
+                BLOCK_LAST_THROUGH_WALL.remove(pos);
             } else {
                 entry.setValue(curr);
                 double lastFalloff = BLOCK_LAST_FALLOFF.getOrDefault(pos, 0.25);
-                nextPreparedBlocks.add(new PreparedBlock(pos, lastFalloff, prev, curr));
+                boolean wasThroughWall = BLOCK_LAST_THROUGH_WALL.getOrDefault(pos, false);
+
+                PreparedBlock pb = new PreparedBlock(pos, lastFalloff, prev, curr, wasThroughWall);
+                if (wasThroughWall) {
+                    sensePrepared.add(pb);
+                } else {
+                    directPrepared.add(pb);
+                }
             }
         }
-        if (nextPreparedBlocks.isEmpty()) {
+
+        if (directPrepared.isEmpty() && sensePrepared.isEmpty()) {
             preparedFrame = PreparedDangerFrame.EMPTY;
             return;
         }
-        List<AABB> entityBoxes = new ArrayList<>();
-        AABB searchBox = player.getBoundingBox().inflate(scanRadius);
-        for (Entity entity : level.getEntities(player, searchBox,
-                e -> e instanceof LivingEntity && e.isAlive())) {
-            entityBoxes.add(entity.getBoundingBox());
-        }
-        if (!mc.options.getCameraType().isFirstPerson()) {
-            entityBoxes.add(player.getBoundingBox());
-        }
+
         preparedFrame = new PreparedDangerFrame(
                 tick,
-                List.copyOf(nextPreparedBlocks),
-                List.copyOf(entityBoxes),
+                List.copyOf(directPrepared),
+                List.copyOf(sensePrepared),
                 clarity,
                 spread,
                 amplifier,
@@ -287,27 +322,58 @@ public class DTDangerRenderHandler {
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         PreparedDangerFrame frame = preparedFrame;
-        if (frame.blocks().isEmpty() || frame.clarity() <= 0.01f) {
+        if ((frame.directBlocks().isEmpty() && frame.senseBlocks().isEmpty()) || frame.clarity() <= 0.01f) {
             return;
         }
+
         Minecraft mc = Minecraft.getInstance();
         Camera camera = mc.gameRenderer.mainCamera();
         Frustum frustum = camera.getCullFrustum();
         Vec3 cameraPos = camera.position();
         Quaternionf cameraRot = camera.rotation();
         PoseStack poseStack = event.getPoseStack();
+
         float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float exactTicks = frame.gameTick() + partialTick;
-        double spread = frame.spread();
-        float clarity = frame.clarity();
-        int amplifier = frame.amplifier();
         int particlesPerBlock = Math.max(1, (int) Math.round(3.5 * frame.densityMult()));
-        List<AABB> entityBoxes = frame.entityBoxes();
+
         poseStack.pushPose();
         poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-        event.getSubmitNodeCollector().submitCustomGeometry(poseStack, DANGER_CLOUD_TYPE, (pose, consumer) -> {
+
+        if (!frame.directBlocks().isEmpty()) {
+            submitBlockBatch(event, poseStack, DANGER_CLOUD_TYPE, frame.directBlocks(),
+                    frustum, cameraRot, partialTick, exactTicks,
+                    frame.spread(), frame.clarity(), frame.amplifier(), particlesPerBlock, 1.0f);
+        }
+
+        if (!frame.senseBlocks().isEmpty()) {
+            submitBlockBatch(event, poseStack, DANGER_CLOUD_SENSE_TYPE, frame.senseBlocks(),
+                    frustum, cameraRot, partialTick, exactTicks,
+                    frame.spread(), frame.clarity(), frame.amplifier(), particlesPerBlock, 0.85f);
+        }
+
+        poseStack.popPose();
+    }
+
+    private static void submitBlockBatch(
+            SubmitCustomGeometryEvent event,
+            PoseStack poseStack,
+            RenderType renderType,
+            List<PreparedBlock> blocks,
+            Frustum frustum,
+            Quaternionf cameraRot,
+            float partialTick,
+            float exactTicks,
+            double spread,
+            float clarity,
+            int amplifier,
+            int particlesPerBlock,
+            float alphaScale
+    ) {
+        event.getSubmitNodeCollector().submitCustomGeometry(poseStack, renderType, (pose, consumer) -> {
             Matrix4f matrix = pose.pose();
-            for (PreparedBlock entry : frame.blocks()) {
+
+            for (PreparedBlock entry : blocks) {
                 BlockPos pos = entry.pos();
                 double minX = pos.getX() - spread;
                 double maxX = pos.getX() + 1.0 + spread;
@@ -315,16 +381,20 @@ public class DTDangerRenderHandler {
                 double maxY = pos.getY() + 1.0 + spread * 0.5;
                 double minZ = pos.getZ() - spread;
                 double maxZ = pos.getZ() + 1.0 + spread;
-                if (frustum != null && !frustum.isVisible(new AABB(minX, minY, minZ, maxX, maxY, maxZ))) {
+
+                if (frustum != null && !frustum.isVisible(new net.minecraft.world.phys.AABB(minX, minY, minZ, maxX, maxY, maxZ))) {
                     continue;
                 }
+
                 float interpFade = Mth.lerp(partialTick, entry.prevFade(), entry.currFade());
                 float smoothFade = interpFade * interpFade * (3.0f - 2.0f * interpFade);
                 if (smoothFade <= 0.005f) {
                     continue;
                 }
+
                 double falloff = entry.falloff();
                 Random blockRng = new Random(pos.asLong() * 31L + 17L);
+
                 for (int i = 0; i < particlesPerBlock; i++) {
                     double seedX = blockRng.nextDouble();
                     double seedY = blockRng.nextDouble();
@@ -332,34 +402,36 @@ public class DTDangerRenderHandler {
                     double phaseOffset = blockRng.nextDouble() * Math.PI * 2.0;
                     double speed = 0.045 + blockRng.nextDouble() * 0.035;
                     int spriteFrame = blockRng.nextInt(8);
+
                     double life = (exactTicks * speed + phaseOffset) % (Math.PI * 2.0);
                     float lifeWave = (float) (0.5 - 0.5 * Math.cos(life));
                     float floatY = (float) (Math.sin(life) * 0.18);
+
                     double px = Mth.lerp(seedX, minX, maxX);
                     double py = Mth.lerp(seedY, minY, maxY) + floatY;
                     double pz = Mth.lerp(seedZ, minZ, maxZ);
-                    if (isOccludedByEntity(cameraPos, px, py, pz, entityBoxes)) {
-                        continue;
-                    }
-                    int alpha = (int) Math.round(165.0 * falloff * lifeWave * clarity * smoothFade);
+
+                    int alpha = (int) Math.round(165.0 * falloff * lifeWave * clarity * smoothFade * alphaScale);
                     if (alpha <= 5) {
                         continue;
                     }
+
                     int r = 225;
                     int g = (int) (35 + 30 * lifeWave);
                     int b = 42;
                     int color = (alpha << 24) | (r << 16) | (g << 8) | b;
+
                     float u0 = (spriteFrame % 4) * 0.25f;
                     float u1 = u0 + 0.25f;
                     float v0 = (spriteFrame / 4) * 0.5f;
                     float v1 = v0 + 0.5f;
                     float size = (0.22f + 0.14f * lifeWave) * (amplifier > 0 ? 0.85f : 1.05f);
+
                     renderBillboard(consumer, matrix, cameraRot,
                             (float) px, (float) py, (float) pz, size, color, u0, v0, u1, v1);
                 }
             }
         });
-        poseStack.popPose();
     }
 
     private static void renderBillboard(VertexConsumer consumer,
@@ -387,23 +459,10 @@ public class DTDangerRenderHandler {
             BlockPos referenceBlock, DangerCluster cluster) {
         Vec3 target = Vec3.atCenterOf(referenceBlock);
         BlockHitResult hit = level.clip(new ClipContext(
-                eyePos, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+                eyePos, target, ClipContext.Block.VISUAL, ClipContext.Fluid.ANY, player));
         if (hit.getType() == HitResult.Type.MISS) {
             return true;
         }
         return cluster.blocks().contains(hit.getBlockPos());
-    }
-
-    private static boolean isOccludedByEntity(Vec3 cameraPos, double px, double py, double pz, List<AABB> entityBoxes) {
-        if (entityBoxes.isEmpty()) {
-            return false;
-        }
-        Vec3 particlePos = new Vec3(px, py, pz);
-        for (AABB box : entityBoxes) {
-            if (box.contains(particlePos) || box.clip(cameraPos, particlePos).isPresent()) {
-                return true;
-            }
-        }
-        return false;
     }
 }
