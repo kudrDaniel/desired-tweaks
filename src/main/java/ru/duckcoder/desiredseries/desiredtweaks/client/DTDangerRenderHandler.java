@@ -150,6 +150,16 @@ public class DTDangerRenderHandler {
 
         double spread = amplifier > 0 ? 0.25 : 0.65;
 
+        List<AABB> entityBoxes = new ArrayList<>();
+        AABB searchBox = player.getBoundingBox().inflate(scanRadius);
+        for (net.minecraft.world.entity.Entity entity : level.getEntities(player, searchBox,
+                e -> e instanceof net.minecraft.world.entity.LivingEntity && e.isAlive())) {
+            entityBoxes.add(entity.getBoundingBox());
+        }
+        if (!mc.options.getCameraType().isFirstPerson()) {
+            entityBoxes.add(player.getBoundingBox());
+        }
+
         for (DangerCluster cluster : result.clusters()) {
             AABB inflatedBounds = cluster.bounds().inflate(spread + 0.5);
             if (frustum != null && !frustum.isVisible(inflatedBounds))
@@ -225,6 +235,10 @@ public class DTDangerRenderHandler {
                         double py = Mth.lerp(seedY, minY, maxY) + floatY;
                         double pz = Mth.lerp(seedZ, minZ, maxZ);
 
+                        if (isOccludedByEntity(cameraPos, px, py, pz, entityBoxes)) {
+                            continue;
+                        }
+
                         int alpha = (int) Math.round(165.0 * falloff * lifeWave * clarity);
                         if (alpha < 6)
                             continue;
@@ -282,4 +296,17 @@ public class DTDangerRenderHandler {
         }
         return cluster.blocks().contains(hit.getBlockPos());
     }
+
+    private static boolean isOccludedByEntity(Vec3 cameraPos, double px, double py, double pz, List<AABB> entityBoxes) {
+        if (entityBoxes.isEmpty())
+            return false;
+        Vec3 particlePos = new Vec3(px, py, pz);
+        for (AABB box : entityBoxes) {
+            if (box.contains(particlePos) || box.clip(cameraPos, particlePos).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
