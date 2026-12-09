@@ -40,6 +40,7 @@ import ru.duckcoder.desiredseries.desiredtweaks.perception.*;
 import ru.duckcoder.desiredseries.desiredtweaks.perception.config.RadiusMap;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -150,23 +151,6 @@ public class DTDangerRenderHandler {
         double spread = amplifier > 0 ? 0.25 : 0.65;
 
         for (DangerCluster cluster : result.clusters()) {
-            BlockPos invalidatedPos = null;
-            for (BlockPos pos : cluster.blocks()) {
-                if (level.isLoaded(pos)) {
-                    var snapOpt = access.sample(pos);
-                    if (snapOpt.isEmpty() || !DangerSenseService.isDangerousBlock(
-                            pos, snapOpt.get(), access,
-                            DTClientConfigEvents.DANGER_CONFIG, DTClientConfigEvents.ORE_CONFIG)) {
-                        invalidatedPos = pos;
-                        break;
-                    }
-                }
-            }
-            if (invalidatedPos != null) {
-                service.removeBlock(invalidatedPos);
-                continue;
-            }
-
             AABB inflatedBounds = cluster.bounds().inflate(spread + 0.5);
             if (frustum != null && !frustum.isVisible(inflatedBounds))
                 continue;
@@ -175,27 +159,47 @@ public class DTDangerRenderHandler {
             double distance = eyePos.distanceTo(closestPoint);
 
             boolean visibleThroughWall = distance <= wallRadius;
-            boolean visibleBySight = distance <= visionRadius && hasLineOfSight(level, player, eyePos, cluster);
-            if (!visibleThroughWall && !visibleBySight)
+            if (!visibleThroughWall && distance > visionRadius)
                 continue;
 
-            double activeRadius = visibleThroughWall && !visibleBySight ? Math.max(1.0, wallRadius) : visionRadius;
-            double falloff = Mth.clamp(1.0 - (distance / activeRadius), 0.15, 1.0);
+            List<BlockPos> candidateBlocks = new ArrayList<>(cluster.blocks().size());
+            for (BlockPos pos : cluster.blocks()) {
+                if (level.isLoaded(pos)) {
+                    var snapOpt = access.sample(pos);
+                    if (snapOpt.isPresent() && DangerSenseService.isDangerousBlock(
+                            pos, snapOpt.get(), access,
+                            DTClientConfigEvents.DANGER_CONFIG, DTClientConfigEvents.ORE_CONFIG)) {
+                        candidateBlocks.add(pos);
+                    }
+                }
+            }
+            if (candidateBlocks.isEmpty())
+                continue;
 
+            if (candidateBlocks.size() > 24) {
+                candidateBlocks.sort(Comparator.comparingDouble(
+                        p -> eyePos.distanceToSqr(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5)));
+                candidateBlocks = candidateBlocks.subList(0, 24);
+            }
+
+            BlockPos nearestBlock = candidateBlocks.get(0);
+            if (!visibleThroughWall && !hasLineOfSight(level, player, eyePos, nearestBlock, cluster)) {
+                continue;
+            }
+
+            double activeRadius = visibleThroughWall ? Math.max(1.0, wallRadius) : visionRadius;
+            double falloff = Mth.clamp(1.0 - (distance / activeRadius), 0.15, 1.0);
             int particlesPerBlock = Math.max(1, (int) Math.round(3.5 * densityMult));
-            int maxBlocksToRender = Math.min(cluster.blocks().size(), 32);
+
+            final List<BlockPos> blocksToRender = candidateBlocks;
 
             poseStack.pushPose();
             poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
             event.getSubmitNodeCollector().submitCustomGeometry(poseStack, DANGER_CLOUD_TYPE, (pose, consumer) -> {
                 Matrix4f matrix = pose.pose();
-                int renderedBlocks = 0;
 
-                for (BlockPos pos : cluster.blocks()) {
-                    if (++renderedBlocks > maxBlocksToRender)
-                        break;
-
+                for (BlockPos pos : blocksToRender) {
                     Random blockRng = new Random(pos.asLong() * 31L + 17L);
 
                     double minX = pos.getX() - spread;
@@ -268,8 +272,9 @@ public class DTDangerRenderHandler {
                 Mth.clamp(p.z, box.minZ, box.maxZ));
     }
 
-    private static boolean hasLineOfSight(Level level, LocalPlayer player, Vec3 eyePos, DangerCluster cluster) {
-        Vec3 target = cluster.bounds().getCenter();
+    private static boolean hasLineOfSight(Level level, LocalPlayer player, Vec3 eyePos,
+            BlockPos nearestBlock, DangerCluster cluster) {
+        Vec3 target = Vec3.atCenterOf(nearestBlock);
         BlockHitResult hit = level.clip(new ClipContext(
                 eyePos, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
         if (hit.getType() == HitResult.Type.MISS) {

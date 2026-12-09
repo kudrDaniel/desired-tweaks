@@ -12,6 +12,8 @@ import java.util.Queue;
 import java.util.Set;
 
 public final class DangerClusterer {
+    public static final int MAX_CLUSTER_SIZE = 64;
+
     private DangerClusterer() {}
 
     public static List<DangerCluster> cluster(Set<BlockPos> positions) {
@@ -30,9 +32,14 @@ public final class DangerClusterer {
             queue.add(start);
             unvisited.remove(start);
 
-            while (!queue.isEmpty()) {
+            while (!queue.isEmpty() && component.size() < MAX_CLUSTER_SIZE) {
                 BlockPos curr = queue.poll();
                 component.add(curr);
+
+                if (component.size() >= MAX_CLUSTER_SIZE) {
+                    unvisited.addAll(queue);
+                    break;
+                }
 
                 for (Direction dir : Direction.values()) {
                     BlockPos neighbor = curr.relative(dir);
