@@ -2,6 +2,12 @@
 
 All notable changes to **Desired Tweaks** will be documented in this file.
 
+## [Unreleased]
+
+### Bug Fixes & Performance
+- **Large Hazard Cluster Stability:** Capped Danger Sense cluster sizes at `64` blocks and sorted rendered blocks by proximity (`24` nearest blocks per cluster) to eliminate flickering and frame drops near large lava lakes in the Nether and Overworld.
+- **Line-of-Sight & Entity Occlusion:** Updated Danger Sense line-of-sight checks to target the nearest valid hazard block rather than the cluster's bounding box center, and prevented threat particles from rendering over living entities and the third-person player model.
+
 ## Desired Tweaks v 1.1.0 (NeoForge 26.2)
 
 ### New Mechanics & Content
