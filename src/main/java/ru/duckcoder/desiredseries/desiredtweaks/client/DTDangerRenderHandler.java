@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.joml.Matrix4f;
@@ -62,7 +63,6 @@ public class DTDangerRenderHandler {
                                     AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST, false))
                     .useLightmap()
                     .sortOnUpload()
-                    .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                     .createRenderSetup());
 
     private static final Map<UUID, DangerSenseService> SERVICES = new HashMap<>();
@@ -96,8 +96,7 @@ public class DTDangerRenderHandler {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
-            PENDING_BLOCK_CHECKS.clear();
-            BLOCK_FADE.clear();
+            resetClientState();
             return;
         }
 
@@ -105,15 +104,14 @@ public class DTDangerRenderHandler {
         if (effect == null) {
             PENDING_BLOCK_CHECKS.clear();
             BLOCK_FADE.clear();
+            BLOCK_LAST_FALLOFF.clear();
             return;
         }
 
         Level level = player.level();
         ResourceKey<Level> currentDim = level.dimension();
         if (lastDimension != currentDim) {
-            SERVICES.clear();
-            PENDING_BLOCK_CHECKS.clear();
-            BLOCK_FADE.clear();
+            resetClientState();
             lastDimension = currentDim;
         }
 
@@ -221,8 +219,8 @@ public class DTDangerRenderHandler {
         }
 
         float deltaSeconds = mc.getDeltaTracker().getGameTimeDeltaTicks() * 0.05f;
-        float fadeInStep = Math.max(0.01f, deltaSeconds / 1.35f);
-        float fadeOutStep = Math.max(0.01f, deltaSeconds / 1.65f);
+        float fadeInStep = Math.max(0.0001f, deltaSeconds / 1.35f);
+        float fadeOutStep = Math.max(0.0001f, deltaSeconds / 1.65f);
 
         List<RenderBlockEntry> entriesToRender = new ArrayList<>(visibleFalloffMap.size() + BLOCK_FADE.size());
 
@@ -336,6 +334,19 @@ public class DTDangerRenderHandler {
             }
         });
         poseStack.popPose();
+    }
+
+    @SubscribeEvent
+    public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        resetClientState();
+    }
+
+    private static void resetClientState() {
+        SERVICES.clear();
+        PENDING_BLOCK_CHECKS.clear();
+        BLOCK_FADE.clear();
+        BLOCK_LAST_FALLOFF.clear();
+        lastDimension = null;
     }
 
     private static void renderBillboard(VertexConsumer consumer,
