@@ -1,15 +1,17 @@
 # Desired Tweaks
 
-A balanced, *vanilla-like* Minecraft mod for **NeoForge 26.2** that expands the acoustic and sculk mechanics of the Deep Dark.
+A balanced, *vanilla-like* Minecraft mod for **NeoForge 26.2** that enhances cave exploration, acoustic immersion, and treasure hunting with thoughtful perception mechanics.
 
 ## Features
 * **Echo Location:** Craft *Pulsating Echo Shards* from rare Ancient City Echo Shards and Glowstone Dust to brew potions that reveal nearby ore clusters through walls with smooth sonar pulses and sculk clicks.
-* **Tactical Deafness:** Corrupt Echo Location with a Fermented Spider Eye to brew *Deafness* potions. Inflicts real-time OpenAL low-pass audio filtering, tinnitus ringing, tunnel-vision vignette, and camera sway.
+* **Danger Sense:** Craft *Glacial Barbs* from Cactus and a Powder Snow Bucket to brew potions that warn of nearby hazards—including cobwebs, tripwires, trapped chests, TNT, powder snow, sculk shriekers, infested blocks, and unsupported falling gravel or sand—with crimson threat clouds.
+* **Tactical Deafness:** Corrupt Echo Location with a Fermented Spider Eye to brew *Deafness* potions. Inflicts real-time OpenAL low-pass audio filtering, tinnitus ringing, tunnel-vision vignette, and camera sway, while temporarily suppressing Danger Sense perception.
 * **Warden & Mob Counter-Play:** Splash potions of Deafness disrupt the Warden's Sonic Boom charge, clear sound-based anger, and disorient standard mobs.
-* **In-Game Tree Configuration:** Customize ore tags, individual block IDs, HEX colors, radii, and audio/visual thresholds directly in-game.
+* **Ghostly Treasure Map Footsteps:** Hold a Buried Treasure Map near the marked spot to summon sequential ghostly footsteps curving toward the buried chest, naturally occluded by terrain.
+* **In-Game Tree & List Configuration:** Customize ore tags, HEX colors, dangerous block rules, radii, footstep tints, and audio/visual thresholds directly in-game.
 
 ## Known Issues & Mod Compatibility
-* **Iris Shaders:** Basic compatibility is supported out of the box—ore outlines (`OUTLINE` mode) render properly through walls with active shader packs. Close-range translucent block textures (`TEXTURE` / `BOTH` modes) may not display consistently across different shader packs due to custom shader lighting pipelines.
+* **Iris Shaders:** Basic compatibility is supported out of the box—ore outlines (`OUTLINE` mode), Danger Sense threat clouds, and ghostly treasure footsteps render properly with active shader packs. Close-range translucent block textures (`TEXTURE` / `BOTH` modes) may not display consistently across different shader packs due to custom shader lighting pipelines.
 
 ## Download
 * [Modrinth](https://modrinth.com/mod/desired-tweaks)
