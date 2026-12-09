@@ -17,15 +17,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class DangerSenseService {
-    static final int CACHE_TTL_TICKS = 20;
-    static final int MAX_DRIFT_BLOCKS = 6;
+    static final int CACHE_TTL_TICKS = 40;
+    static final int MAX_DRIFT_BLOCKS = 8;
     private static final long MAX_DRIFT_SQUARED = (long) MAX_DRIFT_BLOCKS * MAX_DRIFT_BLOCKS;
     private static final long TELEPORT_RESET_SQUARED = 128L * 128L;
-    private static final long FRAME_SCAN_BUDGET_NANOS = 1_500_000L;
+    private static final long FRAME_SCAN_BUDGET_NANOS = 750_000L;
 
     private static final ScanResult EMPTY_RESULT = new ScanResult(Set.of(), List.of());
 
-    public record ScanResult(Set<BlockPos> positions, List<DangerCluster> clusters) {}
+    public record ScanResult(Set<BlockPos> positions, List<DangerCluster> clusters) {
+    }
 
     private final Executor clusteringExecutor;
     private final AtomicReference<ScanResult> activeResult = new AtomicReference<>(EMPTY_RESULT);
@@ -51,7 +52,7 @@ public final class DangerSenseService {
     }
 
     public static boolean isDangerousBlock(BlockPos pos, BlockSnapshot snapshot, BlockAccess access,
-                                           DangerSenseConfig dangerConfig, OreHighlightConfig oreConfig) {
+            DangerSenseConfig dangerConfig, OreHighlightConfig oreConfig) {
         if (!dangerConfig.matches(snapshot.id(), snapshot.tags()::contains, oreConfig)) {
             return false;
         }
@@ -62,7 +63,7 @@ public final class DangerSenseService {
     }
 
     public ScanResult get(long currentTick, BlockPos center, int radius, BlockAccess access,
-                          DangerSenseConfig dangerConfig, OreHighlightConfig oreConfig) {
+            DangerSenseConfig dangerConfig, OreHighlightConfig oreConfig) {
         if (lastScanCenter != null && driftSquared(lastScanCenter, center) > TELEPORT_RESET_SQUARED) {
             invalidate();
         }
@@ -114,21 +115,25 @@ public final class DangerSenseService {
                     pendingPositions = null;
                     lastCompletedTick = currentTick;
 
-                    Set<BlockPos> immutablePositions = Set.copyOf(buffer);
                     int taskGeneration = scanningGeneration;
 
-                    if (immutablePositions.isEmpty()) {
+                    if (buffer.isEmpty()) {
                         if (generation.get() == taskGeneration) {
                             activeResult.set(EMPTY_RESULT);
                         }
                     } else if (isClustering.compareAndSet(false, true)) {
+                        final Set<BlockPos> rawPositions = buffer;
                         CompletableFuture
-                                .supplyAsync(() -> DangerClusterer.cluster(immutablePositions), clusteringExecutor)
-                                .whenComplete((clusters, throwable) -> {
+                                .supplyAsync(() -> {
+                                    Set<BlockPos> immutablePositions = Set.copyOf(rawPositions);
+                                    List<DangerCluster> clusters = DangerClusterer.cluster(immutablePositions);
+                                    return new ScanResult(immutablePositions, List.copyOf(clusters));
+                                }, clusteringExecutor)
+                                .whenComplete((scanResult, throwable) -> {
                                     try {
-                                        if (throwable == null && clusters != null
+                                        if (throwable == null && scanResult != null
                                                 && generation.get() == taskGeneration) {
-                                            activeResult.set(new ScanResult(immutablePositions, List.copyOf(clusters)));
+                                            activeResult.set(scanResult);
                                         }
                                     } finally {
                                         isClustering.set(false);
@@ -176,7 +181,7 @@ public final class DangerSenseService {
     }
 
     public void updateBlock(BlockPos pos, BlockAccess access,
-                            DangerSenseConfig dangerConfig, OreHighlightConfig oreConfig) {
+            DangerSenseConfig dangerConfig, OreHighlightConfig oreConfig) {
         if (lastScanCenter == null || lastScanRadius < 0) {
             return;
         }

@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.Set;
 
 public final class DangerClusterer {
     public static final int MAX_CLUSTER_SIZE = 64;
+    public static final int MAX_RENDER_POINTS_PER_CLUSTER = 12;
 
     private DangerClusterer() {}
 
@@ -21,8 +23,13 @@ public final class DangerClusterer {
             return List.of();
         }
 
+        Set<BlockPos> surfacePositions = filterSurfaceBlocks(positions);
+        if (surfacePositions.isEmpty()) {
+            return List.of();
+        }
+
         List<DangerCluster> result = new ArrayList<>();
-        Set<BlockPos> unvisited = new HashSet<>(positions);
+        Set<BlockPos> unvisited = new HashSet<>(surfacePositions);
 
         while (!unvisited.isEmpty()) {
             BlockPos start = unvisited.iterator().next();
@@ -55,6 +62,26 @@ public final class DangerClusterer {
         return result;
     }
 
+    private static Set<BlockPos> filterSurfaceBlocks(Set<BlockPos> positions) {
+        if (positions.size() <= 6) {
+            return positions;
+        }
+        Set<BlockPos> surface = new HashSet<>(positions.size());
+        for (BlockPos pos : positions) {
+            boolean fullyEnclosed = true;
+            for (Direction dir : Direction.values()) {
+                if (!positions.contains(pos.relative(dir))) {
+                    fullyEnclosed = false;
+                    break;
+                }
+            }
+            if (!fullyEnclosed) {
+                surface.add(pos);
+            }
+        }
+        return surface;
+    }
+
     private static DangerCluster createCluster(Set<BlockPos> blocks) {
         int minX = Integer.MAX_VALUE;
         int minY = Integer.MAX_VALUE;
@@ -74,6 +101,21 @@ public final class DangerClusterer {
 
         BlockPos origin = new BlockPos(minX, minY, minZ);
         AABB bounds = new AABB(minX, minY, minZ, maxX + 1.0, maxY + 1.0, maxZ + 1.0);
-        return new DangerCluster(origin, bounds, blocks);
+
+        List<BlockPos> sorted = new ArrayList<>(blocks);
+        sorted.sort(Comparator.naturalOrder());
+
+        List<BlockPos> renderPoints;
+        if (sorted.size() <= MAX_RENDER_POINTS_PER_CLUSTER) {
+            renderPoints = sorted;
+        } else {
+            renderPoints = new ArrayList<>(MAX_RENDER_POINTS_PER_CLUSTER);
+            double step = (double) sorted.size() / MAX_RENDER_POINTS_PER_CLUSTER;
+            for (int i = 0; i < MAX_RENDER_POINTS_PER_CLUSTER; i++) {
+                renderPoints.add(sorted.get((int) (i * step)));
+            }
+        }
+
+        return new DangerCluster(origin, bounds, blocks, renderPoints);
     }
 }

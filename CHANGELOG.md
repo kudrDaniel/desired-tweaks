@@ -5,9 +5,9 @@ All notable changes to **Desired Tweaks** will be documented in this file.
 ## [Unreleased]
 
 ### Bug Fixes & Performance
-- **Large Hazard Cluster Stability:** Capped Danger Sense cluster sizes at `64` blocks and sorted rendered blocks by proximity (`24` nearest blocks per cluster) to eliminate flickering and frame drops near large lava lakes in the Nether and Overworld.
-- **Line-of-Sight & Entity Occlusion:** Updated Danger Sense line-of-sight checks to target the nearest valid hazard block rather than the cluster's bounding box center, and prevented threat particles from rendering over living entities and the third-person player model.
-- **Smooth Threat Cloud Transitions & Batching:** Added per-block `smoothstep` fade-in (`0.85s`) and fade-out (`1.4s`) transitions when hazards enter or leave line of sight or the 5-block through-wall sensing radius, while consolidating particle rendering into a single custom geometry batch per frame to eliminate frame-time spikes.
+- **Large Hazard Cluster Stability & Surface Filtering:** Capped Danger Sense cluster sizes at `64` blocks, filtered out fully enclosed interior blocks (such as deep lava lake cores), and pre-selected up to `12` representative render points per cluster in the background worker to prevent flickering near massive lava lakes.
+- **Line-of-Sight & Entity Occlusion:** Updated Danger Sense line-of-sight checks to target a representative hazard block rather than the cluster's bounding box center, skipped behind-player raycasts outside the through-wall radius, and prevented threat particles from rendering over living entities and the third-person player model.
+- **Three-Tier Render Architecture & Smooth Transitions:** Moved line-of-sight raycasting, entity bounding box collection, and per-block `smoothstep` fade transitions (`1.35s` in / `1.65s` out) from the render loop to the client tick (`20 Hz`) with partial-tick interpolation, consolidated rendering into a single geometry batch without CPU quad sorting, and moved set copying off the main thread with a `0.75 ms` scan budget.
 
 ## Desired Tweaks v 1.1.0 (NeoForge 26.2)
 
