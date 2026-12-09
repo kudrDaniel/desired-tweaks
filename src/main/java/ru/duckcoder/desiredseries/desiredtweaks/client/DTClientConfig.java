@@ -35,5 +35,20 @@ public class DTClientConfig {
                         .translation("desiredtweaks.configuration.danger_particle_density")
                         .defineInRange("dangerParticleDensity", 1.0, 0.2, 2.0);
 
+        public static final ModConfigSpec.BooleanValue TREASURE_FOOTSTEPS_ENABLED = BUILDER
+                        .comment("Show ghostly footsteps leading to buried treasure when holding a treasure map nearby")
+                        .translation("desiredtweaks.configuration.treasure_footsteps_enabled")
+                        .define("treasureFootstepsEnabled", true);
+
+        public static final ModConfigSpec.IntValue TREASURE_FOOTSTEPS_RADIUS = BUILDER
+                        .comment("Horizontal radius (in blocks) within which ghostly footsteps appear for a treasure map")
+                        .translation("desiredtweaks.configuration.treasure_footsteps_radius")
+                        .defineInRange("treasureFootstepsRadius", 8, 3, 16);
+
+        public static final ModConfigSpec.EnumValue<TreasureFootstepColor> TREASURE_FOOTSTEPS_COLOR = BUILDER
+                        .comment("Color tint of the ghostly treasure footsteps")
+                        .translation("desiredtweaks.configuration.treasure_footsteps_color")
+                        .defineEnum("treasureFootstepsColor", TreasureFootstepColor.SPECTRAL_CYAN);
+
         public static final ModConfigSpec SPEC = BUILDER.build();
 }
