@@ -13,7 +13,10 @@ logs/
 out/
 !**/src/**/out/
 
-.run/
+run/
+
+# Local Russian documentation drafts
+docs/RU*
 
 ### Eclipse ###
 .apt_generated
