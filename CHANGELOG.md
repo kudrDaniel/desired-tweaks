@@ -2,7 +2,7 @@
 
 All notable changes to **Desired Tweaks** will be documented in this file.
 
-## [Unreleased]
+## Desired Tweaks v 1.1.0 (NeoForge 26.2)
 
 ### New Mechanics & Content
 - **Danger Sense Potion & Glacial Barb:** Added the **Glacial Barb** crafting ingredient (crafted from 4 Cactus around a Powder Snow Bucket, returning the empty bucket) and the **Danger Sense** potion line (Regular, Extended, Strong, Splash, Lingering, Tipped Arrows).
