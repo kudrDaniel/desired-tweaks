@@ -137,5 +137,11 @@
   "desiredtweaks.configuration.treasure_footsteps_radius.tooltip": "Distance in blocks from the buried treasure where ghostly footsteps start appearing.",
 
   "desiredtweaks.configuration.treasure_footsteps_color": "Treasure Footsteps Color",
-  "desiredtweaks.configuration.treasure_footsteps_color.tooltip": "Ghostly color tint used for the treasure trail footsteps."
+  "desiredtweaks.configuration.treasure_footsteps_color.tooltip": "Ghostly color tint used for the treasure trail footsteps.",
+
+  "desiredtweaks.configuration.anvil_forging_indicator_enabled": "Anvil Forging Tier Indicator",
+  "desiredtweaks.configuration.anvil_forging_indicator_enabled.tooltip": "Displays a 6-diamond forging progression bar in item tooltips.",
+
+  "desiredtweaks.configuration.anvil_forging_particles_enabled": "Anvil Forging Sparks",
+  "desiredtweaks.configuration.anvil_forging_particles_enabled.tooltip": "Emits tier-colored sparks above the anvil visible to nearby players upon forging."
 }

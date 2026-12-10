@@ -2,6 +2,11 @@
 
 All notable changes to **Desired Tweaks** will be documented in this file.
 
+## [Unreleased]
+
+### New Mechanics & Content
+- **Anvil Forging Tier Indicator & Sparks:** Added a 6-diamond progression bar (`◆` / `◇`) to item tooltips via a custom client tooltip layer, shifting color from iron-gray to mythical crimson as `RepairCost` increases (`1..6`). Forging or combining items on an anvil also emits matching cooling sparks visible to nearby players.
+
 ## Desired Tweaks v 1.1.1 (NeoForge 26.2)
 
 ### Bug Fixes & Performance
