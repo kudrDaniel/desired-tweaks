@@ -137,5 +137,11 @@
   "desiredtweaks.configuration.treasure_footsteps_radius.tooltip": "Расстояние в блоках до зарытого сундука, на котором начинают появляться призрачные следы.",
 
   "desiredtweaks.configuration.treasure_footsteps_color": "Цвет следов к кладу",
-  "desiredtweaks.configuration.treasure_footsteps_color.tooltip": "Призрачный оттенок следов, ведущих к сокровищу."
+  "desiredtweaks.configuration.treasure_footsteps_color.tooltip": "Призрачный оттенок следов, ведущих к сокровищу.",
+
+  "desiredtweaks.configuration.anvil_forging_indicator_enabled": "Индикатор ковки в описании",
+  "desiredtweaks.configuration.anvil_forging_indicator_enabled.tooltip": "Показывает шкалу из 6 ромбов с цветовой прогрессией ковки в подсказке предмета.",
+
+  "desiredtweaks.configuration.anvil_forging_particles_enabled": "Цветные искры на наковальне",
+  "desiredtweaks.configuration.anvil_forging_particles_enabled.tooltip": "Создаёт над наковальней искры цвета итогового уровня ковки, видимые всем игрокам."
 }

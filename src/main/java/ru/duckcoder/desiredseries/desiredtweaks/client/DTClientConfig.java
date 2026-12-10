@@ -50,5 +50,10 @@ public class DTClientConfig {
                         .translation("desiredtweaks.configuration.treasure_footsteps_color")
                         .defineEnum("treasureFootstepsColor", TreasureFootstepColor.SPECTRAL_CYAN);
 
+        public static final ModConfigSpec.BooleanValue ANVIL_FORGING_INDICATOR_ENABLED = BUILDER
+                        .comment("Show a colored diamond forging tier indicator in item tooltips for items worked on an anvil")
+                        .translation("desiredtweaks.configuration.anvil_forging_indicator_enabled")
+                        .define("anvilForgingIndicatorEnabled", true);
+
         public static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -83,5 +83,10 @@ public class DTServerConfig {
                                         () -> "minecraft:tnt",
                                         o -> o instanceof String);
 
+        public static final ModConfigSpec.BooleanValue ANVIL_FORGING_PARTICLES_ENABLED = BUILDER
+                        .comment("Spawn colored sparks above an anvil when forging or combining items, matching the item's forging tier")
+                        .translation("desiredtweaks.configuration.anvil_forging_particles_enabled")
+                        .define("anvilForgingParticlesEnabled", true);
+
         public static final ModConfigSpec SPEC = BUILDER.build();
 }
