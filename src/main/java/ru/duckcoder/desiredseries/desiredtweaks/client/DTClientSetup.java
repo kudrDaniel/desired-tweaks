@@ -15,6 +15,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import ru.duckcoder.desiredseries.desiredtweaks.DesiredTweaks;
 import ru.duckcoder.desiredseries.desiredtweaks.compat.IrisCompat;
@@ -74,5 +75,10 @@ public class DTClientSetup {
                                 Identifier.fromNamespaceAndPath(DesiredTweaks.MOD_ID, "ore_model_cache_cleaner"),
                                 (ResourceManagerReloadListener) resourceManager -> DTOreRenderHandler
                                                 .clearModelCache());
+        }
+
+        @SubscribeEvent
+        public static void registerTooltipFactories(RegisterClientTooltipComponentFactoriesEvent event) {
+                event.register(ForgingTierClientTooltip.Data.class, ForgingTierClientTooltip::new);
         }
 }
