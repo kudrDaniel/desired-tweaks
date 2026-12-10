@@ -10,6 +10,9 @@ A balanced, *vanilla-like* Minecraft mod for **NeoForge 26.2** that enhances cav
 * **Ghostly Treasure Map Footsteps:** Hold a Buried Treasure Map near the marked spot to summon sequential ghostly footsteps curving toward the buried chest, naturally occluded by terrain.
 * **In-Game Tree & List Configuration:** Customize ore tags, HEX colors, dangerous block rules, radii, footstep tints, and audio/visual thresholds directly in-game.
 
+## Upcoming Features (In Development)
+* **Anvil Forging Tier Indicator & Sparks:** Displays a clean 6-diamond progression bar (`◆` / `◇`) in item tooltips via a custom client tooltip layer—shifting color from iron-gray to mythical crimson as anvil `RepairCost` increases (`1..6`)—alongside tier-colored cooling sparks above the anvil visible to nearby players.
+
 ## Known Issues & Mod Compatibility
 * **Iris Shaders:** Basic compatibility is supported out of the box—ore outlines (`OUTLINE` mode), Danger Sense threat clouds, and ghostly treasure footsteps render properly with active shader packs. Close-range translucent block textures (`TEXTURE` / `BOTH` modes) may not display consistently across different shader packs due to custom shader lighting pipelines.
 
