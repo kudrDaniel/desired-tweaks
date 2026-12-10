@@ -143,5 +143,16 @@
   "desiredtweaks.configuration.anvil_forging_indicator_enabled.tooltip": "Показывает шкалу из 6 ромбов с цветовой прогрессией ковки в подсказке предмета.",
 
   "desiredtweaks.configuration.anvil_forging_particles_enabled": "Цветные искры на наковальне",
-  "desiredtweaks.configuration.anvil_forging_particles_enabled.tooltip": "Создаёт над наковальней искры цвета итогового уровня ковки, видимые всем игрокам."
+  "desiredtweaks.configuration.anvil_forging_particles_enabled.tooltip": "Создаёт над наковальней искры цвета итогового уровня ковки, видимые всем игрокам.",
+
+  "desiredtweaks.configuration.echo_location": "Эхолокация",
+  "desiredtweaks.configuration.echo_location.tooltip": "Настройки акустического поиска руд и отображения контуров.",
+  "desiredtweaks.configuration.deafness": "Глухота и контузия",
+  "desiredtweaks.configuration.deafness.tooltip": "Настройки приглушения звука, звона в ушах и контузии от взрывов.",
+  "desiredtweaks.configuration.danger_sense": "Чувство опасности",
+  "desiredtweaks.configuration.danger_sense.tooltip": "Настройки облаков угрозы и списка опасных блоков.",
+  "desiredtweaks.configuration.treasure_footsteps": "Следы к кладу",
+  "desiredtweaks.configuration.treasure_footsteps.tooltip": "Настройки призрачных следов, ведущих к зарытому сокровищу.",
+  "desiredtweaks.configuration.anvil_forging": "Ковка на наковальне",
+  "desiredtweaks.configuration.anvil_forging.tooltip": "Настройки индикатора уровня ковки и искр над наковальней."
 }

@@ -4,6 +4,9 @@ All notable changes to **Desired Tweaks** will be documented in this file.
 
 ## [Unreleased]
 
+### Improvements
+- **Categorized Configuration Menus:** Grouped client and server settings into dedicated feature sub-menus (`Echo Location`, `Deafness & Concussion`, `Danger Sense`, `Treasure Map Footsteps`, and `Anvil Forging`) while preserving custom sub-screen routing for the ore highlight rules editor.
+
 ### New Mechanics & Content
 - **Anvil Forging Tier Indicator & Sparks:** Added a 6-diamond progression bar (`◆` / `◇`) to item tooltips via a custom client tooltip layer, shifting color from iron-gray to mythical crimson as `RepairCost` increases (`1..6`). Forging or combining items on an anvil also emits matching cooling sparks visible to nearby players.
 

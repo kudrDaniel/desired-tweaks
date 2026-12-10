@@ -6,6 +6,10 @@ import java.util.List;
 public class DTServerConfig {
         private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
+        static {
+                BUILDER.push("echo_location");
+        }
+
         public static final ModConfigSpec.IntValue RADIUS_LEVEL_1 = BUILDER
                         .comment("Radius for Echo Location I (in blocks)")
                         .translation("desiredtweaks.configuration.radius_level_1")
@@ -35,6 +39,11 @@ public class DTServerConfig {
                                         () -> "name=example; parent=ores; id=minecraft:stone; color=#FFFFFF",
                                         o -> o instanceof String);
 
+        static {
+                BUILDER.pop();
+                BUILDER.push("deafness");
+        }
+
         public static final ModConfigSpec.DoubleValue DEAFNESS_FILTER_I = BUILDER
                         .comment("Low-pass filter intensity for Deafness I (0.0 = mute all highs, 1.0 = no filter)")
                         .translation("desiredtweaks.configuration.deafness_filter_1")
@@ -60,6 +69,11 @@ public class DTServerConfig {
                         .translation("desiredtweaks.configuration.sonic_boom_deafness_duration")
                         .defineInRange("sonicBoomDeafnessDuration", 200, 0, 1200);
 
+        static {
+                BUILDER.pop();
+                BUILDER.push("danger_sense");
+        }
+
         public static final ModConfigSpec.IntValue DANGER_SENSE_RADIUS_LEVEL_1 = BUILDER
                         .comment("Line-of-sight radius for Danger Sense I (in blocks)")
                         .translation("desiredtweaks.configuration.danger_sense_radius_1")
@@ -83,10 +97,19 @@ public class DTServerConfig {
                                         () -> "minecraft:tnt",
                                         o -> o instanceof String);
 
+        static {
+                BUILDER.pop();
+                BUILDER.push("anvil_forging");
+        }
+
         public static final ModConfigSpec.BooleanValue ANVIL_FORGING_PARTICLES_ENABLED = BUILDER
                         .comment("Spawn colored sparks above an anvil when forging or combining items, matching the item's forging tier")
                         .translation("desiredtweaks.configuration.anvil_forging_particles_enabled")
                         .define("anvilForgingParticlesEnabled", true);
+
+        static {
+                BUILDER.pop();
+        }
 
         public static final ModConfigSpec SPEC = BUILDER.build();
 }

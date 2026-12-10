@@ -143,5 +143,16 @@
   "desiredtweaks.configuration.anvil_forging_indicator_enabled.tooltip": "Displays a 6-diamond forging progression bar in item tooltips.",
 
   "desiredtweaks.configuration.anvil_forging_particles_enabled": "Anvil Forging Sparks",
-  "desiredtweaks.configuration.anvil_forging_particles_enabled.tooltip": "Emits tier-colored sparks above the anvil visible to nearby players upon forging."
+  "desiredtweaks.configuration.anvil_forging_particles_enabled.tooltip": "Emits tier-colored sparks above the anvil visible to nearby players upon forging.",
+
+  "desiredtweaks.configuration.echo_location": "Echo Location",
+  "desiredtweaks.configuration.echo_location.tooltip": "Settings for acoustic ore detection and outline rendering.",
+  "desiredtweaks.configuration.deafness": "Deafness & Concussion",
+  "desiredtweaks.configuration.deafness.tooltip": "Settings for OpenAL audio muffling, tinnitus ringing, and concussion triggers.",
+  "desiredtweaks.configuration.danger_sense": "Danger Sense",
+  "desiredtweaks.configuration.danger_sense.tooltip": "Settings for hazard detection clouds and dangerous block rules.",
+  "desiredtweaks.configuration.treasure_footsteps": "Treasure Map Footsteps",
+  "desiredtweaks.configuration.treasure_footsteps.tooltip": "Settings for ghostly footsteps guiding toward buried treasure.",
+  "desiredtweaks.configuration.anvil_forging": "Anvil Forging",
+  "desiredtweaks.configuration.anvil_forging.tooltip": "Settings for anvil forging tier indicators and sparks."
 }
