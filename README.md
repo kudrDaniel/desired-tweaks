@@ -1,10 +1,10 @@
 # Desired Tweaks
 
-A balanced, *vanilla-like* Minecraft mod for **NeoForge 26.2** that enhances cave exploration, acoustic immersion, and treasure hunting with thoughtful perception mechanics.
+A tunable, *vanilla-like* Minecraft mod for **NeoForge 26.2** that enhances cave exploration, acoustic immersion, and treasure hunting with lore-friendly sensory and perception mechanics.
 
 ## Features
 * **Echo Location:** Craft *Pulsating Echo Shards* from rare Ancient City Echo Shards and Glowstone Dust to brew potions that reveal nearby ore clusters through walls with smooth sonar pulses and sculk clicks.
-* **Danger Sense:** Craft *Glacial Barbs* from Cactus and a Powder Snow Bucket to brew potions that warn of nearby hazards—including cobwebs, tripwires, trapped chests, TNT, powder snow, sculk shriekers, infested blocks, and unsupported falling gravel or sand—with crimson threat clouds.
+* **Danger Sense:** Craft *Glacial Barbs* from Cactus and a Powder Snow Bucket to brew potions that warn of nearby hazards—including cobwebs, tripwires, trapped chests, TNT, powder snow, sculk shriekers/sensors, infested blocks, and unsupported falling gravel or sand—with crimson threat clouds.
 * **Tactical Deafness:** Corrupt Echo Location with a Fermented Spider Eye to brew *Deafness* potions. Inflicts real-time OpenAL low-pass audio filtering, tinnitus ringing, tunnel-vision vignette, and camera sway, while temporarily suppressing Danger Sense perception.
 * **Warden & Mob Counter-Play:** Splash potions of Deafness disrupt the Warden's Sonic Boom charge, clear sound-based anger, and disorient standard mobs.
 * **Ghostly Treasure Map Footsteps:** Hold a Buried Treasure Map near the marked spot to summon sequential ghostly footsteps curving toward the buried chest, naturally occluded by terrain.
